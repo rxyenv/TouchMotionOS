@@ -1,0 +1,20 @@
+{
+  "Energycity": {
+    "version": "1.0.0",
+    "url": "https://allrealapps.blob.core.windows.net/game-content/Energycity/current/Energycity.zip",
+    "gameName": "Energycity",
+    "executableName": "Energycity.x86_64"
+  },
+  "Mudmaker": {
+    "version": "1.0.0",
+    "url": "https://allrealapps.blob.core.windows.net/game-content/Mudmaker/current/Mudmaker.zip",
+    "gameName": "Mudmaker",
+    "executableName": "Mudmaker.x86_64"
+  },
+  "Waterscape": {
+    "version": "1.0.0",
+    "url": "https://allrealapps.blob.core.windows.net/game-content/Waterscape/current/Waterescape.zip",
+    "gameName": "Waterscape",
+    "executableName": "WaterEscape.x86_64"
+  }
+}

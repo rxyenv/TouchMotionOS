@@ -239,11 +239,37 @@ pub fn scan(iface: &str) -> Result<Vec<WifiNetwork>, WifiError> {
         Err(WifiError::Failed(msg)) if msg.contains("FAIL-BUSY") => {}
         Err(e) => return Err(e),
     }
-    std::thread::sleep(std::time::Duration::from_secs(3));
-    let raw = wpa_cli(iface, &["scan_results"])?;
+    // SCAN acknowledges the request before the driver has finished scanning.
+    // Retry empty results for up to 15 seconds, including scans already in flight.
+    poll_scan_results(|| {
+        std::thread::sleep(std::time::Duration::from_secs(1));
+        wpa_cli(iface, &["scan_results"])
+    })
+}
+
+fn poll_scan_results(
+    mut fetch: impl FnMut() -> Result<String, WifiError>,
+) -> Result<Vec<WifiNetwork>, WifiError> {
+    for _ in 0..15 {
+        let nets = parse_scan_results(&fetch()?)?;
+        if !nets.is_empty() {
+            return Ok(nets);
+        }
+    }
+    Ok(Vec::new())
+}
+
+fn parse_scan_results(raw: &str) -> Result<Vec<WifiNetwork>, WifiError> {
+    let mut lines = raw.lines();
+    let header = lines.next().unwrap_or_default();
+    if !header.starts_with("bssid / frequency / signal level / flags / ssid") {
+        return Err(WifiError::Failed(format!(
+            "unexpected Wi-Fi scan response: {raw}"
+        )));
+    }
     let mut nets: Vec<WifiNetwork> = Vec::new();
     // Format: bssid \t frequency \t signal \t flags \t ssid
-    for line in raw.lines().skip(1) {
+    for line in lines {
         let fields: Vec<&str> = line.split('\t').collect();
         if fields.len() < 5 {
             continue;
@@ -329,4 +355,64 @@ pub fn forget(iface: &str, ssid: &str) -> Result<(), WifiError> {
         wpa_cli(iface, &["save_config"]).ok();
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const HEADER: &str = "bssid / frequency / signal level / flags / ssid\n";
+
+    #[test]
+    fn scan_distinguishes_empty_results_from_service_errors() {
+        assert!(parse_scan_results(HEADER).unwrap().is_empty());
+        assert!(parse_scan_results("Could not connect to wpa_supplicant").is_err());
+        assert!(parse_scan_results("").is_err());
+    }
+
+    #[test]
+    fn scan_waits_for_delayed_results() {
+        let mut attempts = 0;
+        let nets = poll_scan_results(|| {
+            attempts += 1;
+            if attempts < 5 {
+                Ok(HEADER.to_string())
+            } else {
+                Ok(format!("{HEADER}aa:00:00:00:00:01\t2412\t-60\t[ESS]\tHome\n"))
+            }
+        })
+        .unwrap();
+        assert_eq!(attempts, 5);
+        assert_eq!(nets[0].ssid, "Home");
+    }
+
+    #[test]
+    fn scan_stops_retrying_empty_results() {
+        let mut attempts = 0;
+        let nets = poll_scan_results(|| {
+            attempts += 1;
+            Ok(HEADER.to_string())
+        })
+        .unwrap();
+        assert_eq!(attempts, 15);
+        assert!(nets.is_empty());
+    }
+
+    #[test]
+    fn scan_keeps_strongest_ap_and_sorts_networks() {
+        let raw = format!(
+            "{HEADER}aa:00:00:00:00:01\t2412\t-80\t[WPA2-PSK-CCMP][ESS]\tHome\n\
+             aa:00:00:00:00:02\t5180\t-40\t[WPA2-PSK-CCMP][ESS]\tHome\n\
+             aa:00:00:00:00:03\t2412\t-60\t[ESS]\tGuest\n\
+             aa:00:00:00:00:04\t2412\t-30\t[ESS]\t\n"
+        );
+        let nets = parse_scan_results(&raw).unwrap();
+        assert_eq!(nets.len(), 2);
+        assert_eq!(nets[0].ssid, "Home");
+        assert_eq!(nets[0].bssid, "aa:00:00:00:00:02");
+        assert_eq!(nets[0].signal_dbm, -40);
+        assert!(nets[0].secured);
+        assert_eq!(nets[1].ssid, "Guest");
+        assert!(!nets[1].secured);
+    }
 }

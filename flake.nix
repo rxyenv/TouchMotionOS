@@ -29,6 +29,13 @@
         };
       }
     ) // {
-      nixosConfigurations = os.nixosConfigurations;
+      nixosConfigurations = os.nixosConfigurations // {
+        # Build from the repository root so launcher/backend/platform sources
+        # remain inside the flake source boundary.
+        vm = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          modules = [ ./os/hosts/vm ];
+        };
+      };
     };
 }

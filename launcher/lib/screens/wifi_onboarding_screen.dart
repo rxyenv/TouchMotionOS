@@ -1,3 +1,6 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../widgets/focusable_tap.dart';
@@ -16,13 +19,6 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   static const _ink = Color(0xFF1C1C1E);
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
-  static const _networks = <(String, int)>[
-    ('Tomoro Home', 4),
-    ('JioFiber_5G', 4),
-    ('Airtel_2.4G', 3),
-    ('Physio Clinic', 3),
-    ('Guest Wi-Fi', 2),
-  ];
   static const _rows = <String>[
     '1234567890',
     'QWERTYUIOP',
@@ -30,29 +26,93 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     'ZXCVBNM',
   ];
 
+  List<Map<String, dynamic>> _networks = [];
+  String? _iface;
+  String? _error;
+  bool _scanning = false;
+  bool _secured = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _scan();
+  }
+
+  Future<Map<String, dynamic>> _run(List<String> args) async {
+    final result = await Process.run('tomoro-net', args);
+    final data = jsonDecode(result.stdout as String) as Map<String, dynamic>;
+    if (result.exitCode != 0 || data['error'] != null) {
+      throw Exception(data['error'] ?? 'Wi-Fi service failed');
+    }
+    return data;
+  }
+
+  Future<void> _scan() async {
+    if (_scanning || _connecting) return;
+    setState(() {
+      _scanning = true;
+      _error = null;
+    });
+    try {
+      final status = await _run(['status']);
+      final interfaces = (status['interfaces'] as List<dynamic>)
+          .cast<Map<String, dynamic>>()
+          .where((iface) => iface['kind'] == 'wifi');
+      if (interfaces.isEmpty) throw Exception('No Wi-Fi adapter detected');
+      final iface = interfaces.first;
+      final name = iface['name'] as String;
+      final scan = await _run(['scan', name]);
+      if (!mounted) return;
+      setState(() {
+        _iface = name;
+        _connectedNetwork = iface['carrier'] == true ? iface['ssid'] as String? : null;
+        _networks = (scan['networks'] as List<dynamic>).cast<Map<String, dynamic>>();
+      });
+    } on Exception catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _scanning = false);
+    }
+  }
+
   String? _selectedNetwork;
   String? _connectedNetwork;
   String _password = '';
+  bool _uppercase = false;
+  bool _symbols = false;
   bool _connecting = false;
 
-  void _chooseNetwork(String name) {
+  void _chooseNetwork(String name, bool secured) {
+    if (_connecting) return;
     setState(() {
       _selectedNetwork = name;
       _password = '';
+      _secured = secured;
+      _error = null;
     });
   }
 
   Future<void> _connect() async {
-    if (_password.isEmpty || _connecting) return;
-    setState(() => _connecting = true);
-    await Future<void>.delayed(const Duration(milliseconds: 700));
-    if (!mounted) return;
+    if ((_secured && _password.isEmpty) || _connecting || _iface == null) return;
+    final ssid = _selectedNetwork;
+    if (ssid == null) return;
     setState(() {
-      _connectedNetwork = _selectedNetwork;
-      _selectedNetwork = null;
-      _connecting = false;
-      _password = '';
+      _connecting = true;
+      _error = null;
     });
+    try {
+      await _run(['connect', _iface!, ssid, if (_secured) _password]);
+      if (!mounted) return;
+      setState(() {
+        _connectedNetwork = ssid;
+        _selectedNetwork = null;
+        _password = '';
+      });
+    } on Exception catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    } finally {
+      if (mounted) setState(() => _connecting = false);
+    }
   }
 
   @override
@@ -105,25 +165,40 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
           ),
         ),
         SizedBox(height: sy(38)),
-        for (final network in _networks) ...[
-          _networkTile(network.$1, network.$2, sx, sy),
-          SizedBox(height: sy(14)),
-        ],
+        if (_error != null)
+          Text(_error!, style: TextStyle(color: Colors.red, fontSize: sy(20))),
+        _secondaryButton(
+          _scanning ? 'Scanning…' : 'Refresh networks',
+          () { _scan(); }, sx, sy,
+        ),
+        SizedBox(height: sy(14)),
+        Expanded(
+          child: ListView(
+            children: [
+              if (!_scanning && _error == null && _networks.isEmpty)
+                const Text('No networks found. Try refreshing.'),
+              for (final network in _networks) ...[
+                _networkTile(network['ssid'] as String, network['secured'] as bool, sx, sy),
+                SizedBox(height: sy(14)),
+              ],
+            ],
+          ),
+        ),
       ],
     );
   }
 
   Widget _networkTile(
     String name,
-    int strength,
+    bool secured,
     double Function(double) sx,
     double Function(double) sy,
   ) {
     final connected = name == _connectedNetwork;
     return FocusableTap(
-      autofocus: name == _networks.first.$1,
+      autofocus: _networks.isNotEmpty && name == _networks.first['ssid'],
       borderRadius: BorderRadius.circular(sy(20)),
-      onTap: () => _chooseNetwork(name),
+      onTap: () => _chooseNetwork(name, secured),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: sx(24), vertical: sy(20)),
         decoration: BoxDecoration(
@@ -151,7 +226,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
                 color: const Color(0xFF2E9E5B),
                 size: sy(30),
               )
-            else
+            else if (secured)
               Icon(
                 Icons.lock_rounded,
                 color: _ink.withValues(alpha: 0.42),
@@ -219,7 +294,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Enter password',
+          _secured ? 'Enter password' : 'Join open network',
           style: TextStyle(
             color: _ink,
             fontSize: sy(36),
@@ -234,75 +309,91 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
             fontSize: sy(22),
           ),
         ),
-        SizedBox(height: sy(22)),
-        Container(
-          height: sy(68),
-          padding: EdgeInsets.symmetric(horizontal: sx(24)),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF4F4F6),
-            borderRadius: BorderRadius.circular(sy(16)),
-            border: Border.all(color: _ink.withValues(alpha: 0.18)),
-          ),
-          alignment: Alignment.centerLeft,
-          child: Text(
-            _password.isEmpty ? 'Wi-Fi password' : '•' * _password.length,
-            style: TextStyle(
-              color: _password.isEmpty ? _ink.withValues(alpha: 0.35) : _ink,
-              fontSize: sy(25),
-              letterSpacing: _password.isEmpty ? 0 : 4,
+        if (_secured) ...[
+          SizedBox(height: sy(22)),
+          Container(
+            height: sy(68),
+            padding: EdgeInsets.symmetric(horizontal: sx(24)),
+            decoration: BoxDecoration(
+              color: const Color(0xFFF4F4F6),
+              borderRadius: BorderRadius.circular(sy(16)),
+              border: Border.all(color: _ink.withValues(alpha: 0.18)),
+            ),
+            alignment: Alignment.centerLeft,
+            child: Text(
+              _password.isEmpty ? 'Wi-Fi password' : '•' * _password.length,
+              style: TextStyle(
+                color: _password.isEmpty ? _ink.withValues(alpha: 0.35) : _ink,
+                fontSize: sy(25),
+                letterSpacing: _password.isEmpty ? 0 : 4,
+              ),
             ),
           ),
-        ),
-        SizedBox(height: sy(22)),
-        for (final row in _rows) ...[
+          SizedBox(height: sy(22)),
+          for (final row in (_symbols
+              ? ['!@#\$%^&*()', '-_=+[]{}', ';:,.?/']
+              : _rows)) ...[
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [for (final key in row.characters) _key(_uppercase || _symbols ? key : key.toLowerCase(), sx, sy)],
+            ),
+            SizedBox(height: sy(10)),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
-            children: [for (final key in row.characters) _key(key, sx, sy)],
+            children: [
+              _wideKey(
+                _uppercase ? 'abc' : 'ABC',
+                () => setState(() => _uppercase = !_uppercase),
+                sx(90), sx, sy,
+              ),
+              _wideKey(
+                _symbols ? 'Letters' : '!@#',
+                () => setState(() => _symbols = !_symbols),
+                sx(90), sx, sy,
+              ),
+              _wideKey(
+                'Space',
+                () => setState(() => _password += ' '),
+                sx(250),
+                sx,
+                sy,
+              ),
+              _wideKey(
+                '⌫',
+                () {
+                  if (_password.isNotEmpty) {
+                    setState(
+                      () => _password = _password.substring(
+                        0,
+                        _password.length - 1,
+                      ),
+                    );
+                  }
+                },
+                sx(110),
+                sx,
+                sy,
+              ),
+            ],
           ),
-          SizedBox(height: sy(10)),
         ],
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _wideKey(
-              'Space',
-              () => setState(() => _password += ' '),
-              sx(250),
-              sx,
-              sy,
-            ),
-            _wideKey(
-              '⌫',
-              () {
-                if (_password.isNotEmpty) {
-                  setState(
-                    () => _password = _password.substring(
-                      0,
-                      _password.length - 1,
-                    ),
-                  );
-                }
-              },
-              sx(110),
-              sx,
-              sy,
-            ),
-          ],
-        ),
         SizedBox(height: sy(24)),
         Row(
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             _secondaryButton(
               'Cancel',
-              () => setState(() => _selectedNetwork = null),
+              () {
+                if (!_connecting) setState(() => _selectedNetwork = null);
+              },
               sx,
               sy,
             ),
             SizedBox(width: sx(14)),
             _actionButton(
               _connecting ? 'Connecting…' : 'Connect',
-              _password.isEmpty ? null : _connect,
+              _connecting || (_secured && _password.isEmpty) ? null : _connect,
               sx,
               sy,
             ),

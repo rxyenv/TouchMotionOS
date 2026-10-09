@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../store_client.dart';
+import '../game_thumbnail.dart';
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({super.key});
@@ -60,8 +61,9 @@ class _StoreScreenState extends State<StoreScreen> {
       final response = await request.close();
       final body = await response.transform(utf8.decoder).join();
       client.close();
-      if (response.statusCode != 200)
+      if (response.statusCode != 200) {
         throw Exception('HTTP ${response.statusCode}');
+      }
       final data = jsonDecode(body) as Map<String, dynamic>;
       if (mounted) {
         setState(() {
@@ -91,10 +93,15 @@ class _StoreScreenState extends State<StoreScreen> {
       if (type == 'list') {
         _installedVersions
           ..clear()
-          ..addEntries((ev['games'] as List? ?? []).map((game) {
-            final entry = Map<String, dynamic>.from(game as Map);
-            return MapEntry(entry['id'] as String, entry['version'] as String);
-          }));
+          ..addEntries(
+            (ev['games'] as List? ?? []).map((game) {
+              final entry = Map<String, dynamic>.from(game as Map);
+              return MapEntry(
+                entry['id'] as String,
+                entry['version'] as String,
+              );
+            }),
+          );
       } else if (type == 'progress' && id != null) {
         _installing[id] = ev['pct'] as int? ?? 0;
       } else if (type == 'installed' && id != null) {
@@ -106,7 +113,11 @@ class _StoreScreenState extends State<StoreScreen> {
     if (type == 'installed') StoreClient.instance.send({'cmd': 'list'});
     if (type == 'error' && id != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Could not install $id: ${ev['msg'] ?? 'unknown error'}')),
+        SnackBar(
+          content: Text(
+            'Could not install $id: ${ev['msg'] ?? 'unknown error'}',
+          ),
+        ),
       );
     }
   }
@@ -245,11 +256,14 @@ class _StoreScreenState extends State<StoreScreen> {
                   ),
                   child: Stack(
                     children: [
-                      Center(
-                        child: Icon(
-                          Icons.sports_esports_rounded,
-                          size: sy(80),
-                          color: _ink.withValues(alpha: 0.2),
+                      Positioned.fill(
+                        child: GameThumbnail(
+                          url: (game['cover_url'] as String? ?? '').isEmpty
+                              ? null
+                              : Uri.parse('$_backendUrl/')
+                                    .resolve(game['cover_url'] as String)
+                                    .toString(),
+                          iconSize: sy(80),
                         ),
                       ),
                       if (isInstalling)
@@ -258,7 +272,7 @@ class _StoreScreenState extends State<StoreScreen> {
                           right: 0,
                           bottom: 0,
                           child: LinearProgressIndicator(
-                            value: (pct ?? 0) / 100.0,
+                            value: pct / 100.0,
                             backgroundColor: _lavenderDeep,
                             color: _ink,
                             minHeight: sy(6),
@@ -303,7 +317,7 @@ class _StoreScreenState extends State<StoreScreen> {
                           ],
                           SizedBox(height: sy(6)),
                           Text(
-                            '${sizeMb} MB · v${game['version']}',
+                            '$sizeMb MB · v${game['version']}',
                             style: TextStyle(
                               color: _ink.withValues(alpha: 0.35),
                               fontSize: sy(15),
@@ -313,7 +327,14 @@ class _StoreScreenState extends State<StoreScreen> {
                       ),
                     ),
                     SizedBox(width: sx(16)),
-                    _actionButton(id, isInstalling, isInstalled, isUpdate, pct, sy),
+                    _actionButton(
+                      id,
+                      isInstalling,
+                      isInstalled,
+                      isUpdate,
+                      pct,
+                      sy,
+                    ),
                   ],
                 ),
               ),

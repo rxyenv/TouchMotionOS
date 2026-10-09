@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../store_client.dart';
+import '../game_thumbnail.dart';
 
 class LibraryScreen extends StatefulWidget {
   const LibraryScreen({super.key});
@@ -16,6 +17,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   static const _ink = Color(0xFF1C1C1E);
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
+  static final _backendUrl =
+      Platform.environment['TOMORO_BACKEND'] ?? 'http://localhost:8000';
 
   List<Map<String, dynamic>> _games = [];
   final Map<String, double> _launching = {};
@@ -38,10 +41,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final type = ev['type'] as String?;
     if (!mounted) return;
     String? launchPath;
+    final launchFailed = type == 'error' && _launching.containsKey(ev['id']);
     setState(() {
       if (type == 'list') {
         _games = List<Map<String, dynamic>>.from(
-          (ev['games'] as List? ?? []).map((g) => Map<String, dynamic>.from(g as Map)),
+          (ev['games'] as List? ?? []).map(
+            (g) => Map<String, dynamic>.from(g as Map),
+          ),
         );
       } else if (type == 'launch_ready') {
         _launching.remove(ev['id']);
@@ -50,23 +56,35 @@ class _LibraryScreenState extends State<LibraryScreen> {
         _launching.remove(ev['id']);
       }
     });
+    if (launchFailed) {
+      _showLaunchError(ev['msg'] as String? ?? 'Unknown store error');
+    }
     if (launchPath != null) unawaited(_startGame(launchPath!));
+  }
+
+  void _showLaunchError(String message) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('Could not start game: $message')));
   }
 
   Future<void> _startGame(String path) async {
     try {
-      await Process.start(
+      final process = await Process.start(
         'steam-run',
         [path],
         workingDirectory: File(path).parent.path,
-        mode: ProcessStartMode.detached,
+        mode: ProcessStartMode.inheritStdio,
       );
-    } on ProcessException catch (error) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not start game: $error')),
+      final exitCode = await process.exitCode;
+      if (exitCode != 0) {
+        _showLaunchError(
+          'Game exited with code $exitCode. See the cage-tty1 service log for details.',
         );
       }
+    } on ProcessException catch (error) {
+      _showLaunchError(error.toString());
     }
   }
 
@@ -105,9 +123,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
       child: Wrap(
         spacing: sx(48),
         runSpacing: sy(48),
-        children: [
-          for (final g in _games) _gameCard(g, sx, sy),
-        ],
+        children: [for (final g in _games) _gameCard(g, sx, sy)],
       ),
     );
   }
@@ -157,11 +173,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         colors: [_lavender, _lavenderDeep],
                       ),
                     ),
-                    child: Center(
-                      child: Icon(
-                        Icons.sports_esports_rounded,
-                        size: sy(72),
-                        color: _ink.withValues(alpha: 0.25),
+                    child: SizedBox.expand(
+                      child: GameThumbnail(
+                        path: game['thumbnail_path'] as String?,
+                        url: Uri.parse('$_backendUrl/')
+                            .resolve(
+                              'catalog/${Uri.encodeComponent(id)}/thumbnail',
+                            )
+                            .replace(
+                              queryParameters: {
+                                'version': game['version'] as String? ?? '',
+                              },
+                            )
+                            .toString(),
+                        iconSize: sy(72),
                       ),
                     ),
                   ),

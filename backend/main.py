@@ -1,17 +1,26 @@
 from fastapi import FastAPI, HTTPException, Header
+from fastapi.responses import Response
 from pydantic import BaseModel
 from datetime import datetime, timezone
 from typing import Optional
 from urllib.error import URLError
 from urllib.request import Request, urlopen
+from zipfile import BadZipFile
 import json
+import logging
+from pathlib import Path
 import db
+from thumbnails import zip_thumbnail
 
 app = FastAPI(title="Tomoro Store API")
 
 GAME_MANIFESTS = {
+    "Energycity": "https://allrealapps.blob.core.windows.net/game-content/Energycity/version.json",
     "Mudmaker": "https://allrealapps.blob.core.windows.net/game-content/Mudmaker/version.json",
+    "Waterscape": "https://allrealapps.blob.core.windows.net/game-content/Waterscape/version.json",
 }
+MANIFEST_CACHE = json.loads(Path(__file__).with_name("game_manifests.json").read_text())
+logger = logging.getLogger(__name__)
 
 @app.on_event("startup")
 def startup():
@@ -53,6 +62,7 @@ def row_to_game(row) -> dict:
 
 def manifest_to_game(game_id: str, manifest_url: str) -> dict:
     """Adapt a public game-manager version.json to the Store catalog."""
+    cached = False
     try:
         with urlopen(manifest_url, timeout=8) as response:
             manifest = json.load(response)
@@ -63,13 +73,22 @@ def manifest_to_game(game_id: str, manifest_url: str) -> dict:
             raise ValueError("incomplete game manifest")
         if not download_url.startswith("https://"):
             raise ValueError("game download must use HTTPS")
+        MANIFEST_CACHE[game_id] = manifest
     except (URLError, OSError, ValueError, KeyError, TypeError) as exc:
-        raise HTTPException(status_code=502, detail=f"{game_id} manifest unavailable") from exc
+        logger.warning("%s manifest unavailable: %s", game_id, exc)
+        manifest = MANIFEST_CACHE.get(game_id)
+        if manifest is None:
+            raise HTTPException(status_code=502, detail=f"{game_id} manifest unavailable") from exc
+        download_url = manifest["url"]
+        version = manifest["version"]
+        binary = manifest["executableName"]
+        cached = True
 
     size_bytes = 0
     try:
-        with urlopen(Request(download_url, method="HEAD"), timeout=8) as response:
-            size_bytes = int(response.headers.get("Content-Length", "0"))
+        if not cached:
+            with urlopen(Request(download_url, method="HEAD"), timeout=8) as response:
+                size_bytes = int(response.headers.get("Content-Length", "0"))
     except (URLError, OSError, ValueError):
         pass
 
@@ -77,7 +96,7 @@ def manifest_to_game(game_id: str, manifest_url: str) -> dict:
         "id": game_id,
         "name": manifest.get("gameName") or game_id,
         "description": manifest.get("description") or "",
-        "cover_url": "",
+        "cover_url": f"/catalog/{game_id}/thumbnail?version={version}",
         "download_url": download_url,
         "version": version,
         "size_bytes": size_bytes,
@@ -120,3 +139,13 @@ def register_device(body: DeviceRegister):
             (body.device_id, now),
         )
     return {"registered": body.device_id, "last_seen": now}
+
+
+@app.get("/catalog/{game_id}/thumbnail")
+def get_thumbnail(game_id: str):
+    game = get_game(game_id, x_device_id=None)
+    try:
+        data = zip_thumbnail(game["download_url"], game["version"])
+    except (OSError, ValueError, KeyError, BadZipFile, RuntimeError) as exc:
+        raise HTTPException(status_code=404, detail="thumbnail unavailable") from exc
+    return Response(content=data, media_type="image/png")

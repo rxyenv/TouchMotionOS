@@ -94,6 +94,7 @@ struct ListGame {
     id: String,
     version: String,
     installed: bool,
+    thumbnail_path: Option<String>,
 }
 
 // ── manifest helpers ──────────────────────────────────────────────────────────
@@ -375,6 +376,9 @@ async fn handle_client(
                             id: id.clone(),
                             version: e.version.clone(),
                             installed: true,
+                            thumbnail_path: find_binary(&games_dir().join(id), "Thumbnail.png")
+                                .ok()
+                                .map(|path| path.to_string_lossy().into_owned()),
                         })
                         .collect();
                     let _ = tx_cmd.send((Some(cid_cmd.clone()), Event::List { games }));
@@ -383,7 +387,19 @@ async fn handle_client(
                     let Some(id) = val.get("id").and_then(Value::as_str) else { continue };
                     let url = format!("{}/catalog/{}", backend_cmd, id);
                     match client_cmd.get(&url).send().await {
-                        Ok(resp) => match resp.json::<GameMeta>().await {
+                        Ok(resp) => {
+                            if !resp.status().is_success() {
+                                let status = resp.status();
+                                let detail = resp.json::<Value>().await.ok()
+                                    .and_then(|body| body.get("detail").and_then(Value::as_str).map(str::to_owned))
+                                    .unwrap_or_else(|| "catalog request failed".to_string());
+                                let _ = tx_cmd.send((
+                                    Some(cid_cmd.clone()),
+                                    Event::Error { id: id.to_string(), msg: format!("metadata fetch failed ({status}): {detail}") },
+                                ));
+                                continue;
+                            }
+                            match resp.json::<GameMeta>().await {
                             Ok(meta) => {
                                 if meta.id != id {
                                     let _ = tx_cmd.send((
@@ -404,6 +420,7 @@ async fn handle_client(
                                     Some(cid_cmd.clone()),
                                     Event::Error { id: id.to_string(), msg: format!("metadata parse failed: {e}") },
                                 ));
+                            }
                             }
                         },
                         Err(e) => {

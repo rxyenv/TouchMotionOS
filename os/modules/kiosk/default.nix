@@ -19,6 +19,17 @@ in
   # wifi scan/connect from the settings screen.
   environment.systemPackages = [ launcher platform pkgs.iw pkgs.wpa_supplicant pkgs.steam-run ];
 
+  # The launcher inherits the systemd service PATH, which does not include
+  # environment.systemPackages. Make its game runtime available explicitly.
+  systemd.services.cage-tty1.path = [ pkgs.steam-run ];
+  # PAM sessions can leave capabilities on Cage's child processes.
+  # Bubblewrap rejects those capabilities before starting steam-run.
+  # Cage uses logind for device access and does not need capabilities.
+  systemd.services.cage-tty1.serviceConfig = {
+    CapabilityBoundingSet = "";
+    AmbientCapabilities = "";
+  };
+
   # Wifi managed by wpa_supplicant; userControlled exposes the control
   # socket to the "users" group so the launcher (running as tomoro) can
   # scan and join networks, and lets save_config persist them.

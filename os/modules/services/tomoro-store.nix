@@ -11,6 +11,8 @@ in
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
 
+    environment.SSL_CERT_FILE = "${pkgs.cacert}/etc/ssl/certs/ca-bundle.crt";
+
     serviceConfig = {
       ExecStart = "${python}/bin/python -m uvicorn main:app --host 127.0.0.1 --port 8000";
       WorkingDirectory = "${../../../backend}";
