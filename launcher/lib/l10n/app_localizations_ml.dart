@@ -151,7 +151,8 @@ class AppLocalizationsMl extends AppLocalizations {
   String get sugg3 => 'തുടങ്ങും മുമ്പ് വെള്ളം കുടിക്കൂ.';
 
   @override
-  String get physioAssigned => 'ഡോ. പ്രിയ ശർമ — നിങ്ങളുടെ ഫിസിയോതെറാപ്പിസ്റ്റ്';
+  String get physioAssigned =>
+      'Contact your care team to confirm your assigned physiotherapist.';
 
   @override
   String get consultNow => 'ഇപ്പോൾ കൺസൾട്ട് ചെയ്യുക';
@@ -167,10 +168,12 @@ class AppLocalizationsMl extends AppLocalizations {
   String get bookAppointmentSub => 'നിങ്ങൾക്ക് അനുയോജ്യമായ സമയം തിരഞ്ഞെടുക്കൂ';
 
   @override
-  String get consultRequested => 'കൺസൾട്ട് അഭ്യർത്ഥിച്ചു';
+  String get consultRequested =>
+      'Consultation request submitted. Awaiting confirmation.';
 
   @override
-  String get appointmentRequested => 'അപ്പോയിന്റ്മെന്റ് അഭ്യർത്ഥിച്ചു';
+  String get appointmentRequested =>
+      'Appointment request submitted. Your appointment is not confirmed yet.';
 
   @override
   String physioNotified(String action) {
@@ -254,4 +257,37 @@ class AppLocalizationsMl extends AppLocalizations {
 
   @override
   String get searchTimeZones => 'സമയ മേഖലകൾ തിരയുക…';
+
+  @override
+  String get physioPatientRequired =>
+      'Please select a patient before submitting a request.';
+
+  @override
+  String get physioRequestFailed =>
+      'We could not confirm submission. Check with your care team before retrying.';
+
+  @override
+  String get patientsUnavailable =>
+      'Patient sign-in is unavailable. Please try again later.';
+
+  @override
+  String get noPatients => 'No patients are available.';
+
+  @override
+  String get signInUnavailable =>
+      'Could not complete sign-in. Please try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get weekUnavailable => 'Weekly progress is not available yet.';
+
+  @override
+  String get routineUnavailable =>
+      'Your prescribed routine is not available yet.';
+
+  @override
+  String get recommendationsUnavailable =>
+      'Your recommendations are not available yet.';
 }

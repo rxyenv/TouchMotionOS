@@ -10,6 +10,13 @@
   };
 
   outputs = { self, nixpkgs, flake-utils, os }:
+    let
+      mkAppliance = slot: nixpkgs.lib.nixosSystem {
+        system = "x86_64-linux";
+        specialArgs = { inherit slot; };
+        modules = [ os.inputs.disko.nixosModules.disko ./os/hosts/appliance ];
+      };
+    in
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
@@ -29,9 +36,17 @@
         };
       }
     ) // {
-      nixosConfigurations = os.nixosConfigurations // {
+      nixosConfigurations = {
         # Build from the repository root so launcher/backend/platform sources
         # remain inside the flake source boundary.
+        appliance = mkAppliance "a";
+        appliance-a = mkAppliance "a";
+        appliance-b = mkAppliance "b";
+        iso = nixpkgs.lib.nixosSystem {
+          system = "x86_64-linux";
+          specialArgs = { inherit self; };
+          modules = [ ./os/hosts/iso ];
+        };
         vm = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           modules = [ ./os/hosts/vm ];

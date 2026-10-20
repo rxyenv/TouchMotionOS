@@ -1,8 +1,9 @@
 from fastapi import FastAPI, HTTPException, Header
 from fastapi.responses import Response
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, field_validator
 from datetime import datetime, timezone
-from typing import Optional
+from typing import Literal, Optional
+from uuid import uuid4
 from urllib.error import URLError
 from urllib.request import Request, urlopen
 from zipfile import BadZipFile
@@ -31,6 +32,19 @@ def startup():
 
 class DeviceRegister(BaseModel):
     device_id: str
+
+
+class PhysioRequest(BaseModel):
+    patient_name: str = Field(min_length=1, max_length=200)
+    request_type: Literal['consultation', 'appointment']
+
+    @field_validator('patient_name')
+    @classmethod
+    def validate_patient_name(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError('patient name is required')
+        return value
 
 
 # ── helpers ─────────────────────────────────────────────────────────────────
@@ -105,6 +119,18 @@ def manifest_to_game(game_id: str, manifest_url: str) -> dict:
 
 
 # ── routes ───────────────────────────────────────────────────────────────────
+
+@app.post('/physio/requests', status_code=201)
+def submit_physio_request(body: PhysioRequest):
+    request_id = str(uuid4())
+    created_at = datetime.now(timezone.utc).isoformat()
+    with db.get_conn() as conn:
+        conn.execute(
+            'INSERT INTO physio_requests(id, patient_name, request_type, created_at) '
+            'VALUES(?,?,?,?)',
+            (request_id, body.patient_name, body.request_type, created_at),
+        )
+    return {'id': request_id, 'status': 'pending', 'created_at': created_at}
 
 @app.get("/catalog")
 def list_catalog(x_device_id: Optional[str] = Header(default=None)):

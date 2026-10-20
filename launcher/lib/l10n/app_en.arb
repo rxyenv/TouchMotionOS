@@ -7,7 +7,6 @@
   "cancel": "Cancel",
   "close": "Close",
   "continueLabel": "Continue",
-
   "goodMorning": "Good morning!",
   "goodAfternoon": "Good afternoon!",
   "goodEvening": "Good evening!",
@@ -17,38 +16,43 @@
   "notInstalled": "{gameTitle} is not installed yet",
   "@notInstalled": {
     "placeholders": {
-      "gameTitle": { "type": "String" }
+      "gameTitle": {
+        "type": "String"
+      }
     }
   },
   "contactPhysio": "Contact my physio",
   "settings": "Settings",
   "taglineSkyHopper": "Flap through the city — one hop at a time",
   "taglineCatNap": "Keep the cat awake with your best moves",
-
   "whoIsPlaying": "Who is playing today?",
   "chooseYourName": "Choose your name, then enter the code from your caregiver",
   "selectPatient": "Select patient",
   "otpError": "That code didn't match. Try again.",
-
   "chooseLanguage": "Choose your language",
   "voiceGuideHint": "The voice guide will speak to you in this language",
-
   "goodMorningName": "Good morning, {name}!",
   "@goodMorningName": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "goodAfternoonName": "Good afternoon, {name}!",
   "@goodAfternoonName": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "goodEveningName": "Good evening, {name}!",
   "@goodEveningName": {
     "placeholders": {
-      "name": { "type": "String" }
+      "name": {
+        "type": "String"
+      }
     }
   },
   "somethingBeautiful": "Something beautiful is waiting for you today",
@@ -68,21 +72,21 @@
   "sugg1": "Great streak! Two days in a row.",
   "sugg2": "Try slower, fuller arm raises today.",
   "sugg3": "Drink water before you start.",
-
-  "physioAssigned": "Dr. Priya Sharma — your assigned physiotherapist",
+  "physioAssigned": "Contact your care team to confirm your assigned physiotherapist.",
   "consultNow": "Consult now",
   "consultNowSub": "Ask a question or report how you feel",
   "bookAppointment": "Book appointment",
   "bookAppointmentSub": "Pick a time that suits you",
-  "consultRequested": "Consult requested",
-  "appointmentRequested": "Appointment requested",
+  "consultRequested": "Consultation request submitted. Awaiting confirmation.",
+  "appointmentRequested": "Appointment request submitted. Your appointment is not confirmed yet.",
   "physioNotified": "{action} — your physio will be notified",
   "@physioNotified": {
     "placeholders": {
-      "action": { "type": "String" }
+      "action": {
+        "type": "String"
+      }
     }
   },
-
   "language": "Language",
   "network": "Network",
   "online": "Online",
@@ -102,16 +106,26 @@
   "passwordFor": "Password for \"{ssid}\"",
   "@passwordFor": {
     "placeholders": {
-      "ssid": { "type": "String" }
+      "ssid": {
+        "type": "String"
+      }
     }
   },
   "wifi": "Wi-Fi",
   "ethernet": "Ethernet",
-
   "timeFormat": "Time Format",
   "hour12": "12-hour",
   "hour24": "24-hour",
   "changeTimeZone": "Change",
   "selectTimeZone": "Select time zone",
-  "searchTimeZones": "Search time zones…"
+  "searchTimeZones": "Search time zones…",
+  "physioPatientRequired": "Please select a patient before submitting a request.",
+  "physioRequestFailed": "We could not confirm submission. Check with your care team before retrying.",
+  "patientsUnavailable": "Patient sign-in is unavailable. Please try again later.",
+  "noPatients": "No patients are available.",
+  "signInUnavailable": "Could not complete sign-in. Please try again.",
+  "retry": "Retry",
+  "weekUnavailable": "Weekly progress is not available yet.",
+  "routineUnavailable": "Your prescribed routine is not available yet.",
+  "recommendationsUnavailable": "Your recommendations are not available yet."
 }

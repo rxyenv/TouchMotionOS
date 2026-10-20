@@ -28,4 +28,12 @@ def init_db():
                 device_id  TEXT PRIMARY KEY,
                 last_seen  TEXT NOT NULL
             );
+
+            CREATE TABLE IF NOT EXISTS physio_requests (
+                id TEXT PRIMARY KEY,
+                patient_name TEXT NOT NULL,
+                request_type TEXT NOT NULL CHECK(request_type IN ('consultation', 'appointment')),
+                created_at TEXT NOT NULL,
+                status TEXT NOT NULL DEFAULT 'pending'
+            );
         """)

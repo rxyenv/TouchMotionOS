@@ -7,40 +7,13 @@ import '../widgets/power_button.dart';
 import 'home_screen.dart';
 import 'physio_screen.dart';
 
-/// Patient profile: routine calendar for the week, today's prescription
-/// ("what is beautiful waiting for you"), suggestions, and the Start Today
-/// call to action. Template only — all data is placeholder until the
-/// backend API is wired in.
+/// Patient profile. Care information remains unavailable until supplied by the API.
 class PatientProfileScreen extends StatelessWidget {
   const PatientProfileScreen({super.key});
 
   static const _ink = Color(0xFF1C1C1E);
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
-
-  // TODO(backend): fetch routine, prescription and suggestions from the API.
-  static const _routineDone = [true, true, false, false, false, false, false];
-
-  static List<String> _weekdays(AppLocalizations l10n) => [
-    l10n.mon,
-    l10n.tue,
-    l10n.wed,
-    l10n.thu,
-    l10n.fri,
-    l10n.sat,
-    l10n.sun,
-  ];
-
-  static List<(String, String)> _prescription(AppLocalizations l10n) => [
-    ('Sky Hopper', l10n.presSkyHopper),
-    ('Cat Nap Chase', l10n.presCatNap),
-  ];
-
-  static List<String> _suggestions(AppLocalizations l10n) => [
-    l10n.sugg1,
-    l10n.sugg2,
-    l10n.sugg3,
-  ];
 
   static String _greeting(AppLocalizations l10n, String name) {
     final hour = DateTime.now().hour;
@@ -56,7 +29,6 @@ class PatientProfileScreen extends StatelessWidget {
     double sx(double val) => val * (screenW / 1920.0);
     double sy(double val) => val * (screenH / 1080.0);
 
-    final today = DateTime.now().weekday - 1;
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
@@ -129,49 +101,7 @@ class PatientProfileScreen extends StatelessWidget {
                   sx,
                   sy,
                   title: l10n.yourWeek,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(7, (i) {
-                      final done = _routineDone[i];
-                      final isToday = i == today;
-                      return Column(
-                        children: [
-                          Text(
-                            _weekdays(l10n)[i],
-                            style: TextStyle(
-                              color: _ink.withValues(alpha: isToday ? 1 : 0.45),
-                              fontSize: sy(22),
-                              fontWeight: isToday
-                                  ? FontWeight.w800
-                                  : FontWeight.w500,
-                            ),
-                          ),
-                          SizedBox(height: sy(12)),
-                          Container(
-                            width: sy(64),
-                            height: sy(64),
-                            decoration: BoxDecoration(
-                              color: done ? _ink : Colors.white,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: isToday
-                                    ? _ink
-                                    : _ink.withValues(alpha: 0.15),
-                                width: isToday ? 2.2 : 1.3,
-                              ),
-                            ),
-                            child: done
-                                ? Icon(
-                                    Icons.check,
-                                    color: Colors.white,
-                                    size: sy(32),
-                                  )
-                                : null,
-                          ),
-                        ],
-                      );
-                    }),
-                  ),
+                  child: Text(l10n.weekUnavailable),
                 ),
                 SizedBox(height: sy(28)),
 
@@ -180,55 +110,7 @@ class PatientProfileScreen extends StatelessWidget {
                   sx,
                   sy,
                   title: l10n.todaysRoutine,
-                  child: Column(
-                    children: [
-                      for (final (name, detail) in _prescription(l10n))
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: sy(10)),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: sy(48),
-                                height: sy(48),
-                                decoration: const BoxDecoration(
-                                  color: _lavenderDeep,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.sports_esports_outlined,
-                                  color: _ink,
-                                  size: sy(26),
-                                ),
-                              ),
-                              SizedBox(width: sx(24)),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: TextStyle(
-                                        color: _ink,
-                                        fontSize: sy(26),
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                    ),
-                                    Text(
-                                      detail,
-                                      style: TextStyle(
-                                        color: _ink.withValues(alpha: 0.55),
-                                        fontSize: sy(20),
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+                  child: Text(l10n.routineUnavailable),
                 ),
               ],
             ),
@@ -246,36 +128,7 @@ class PatientProfileScreen extends StatelessWidget {
                   sx,
                   sy,
                   title: l10n.suggestions,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      for (final s in _suggestions(l10n))
-                        Padding(
-                          padding: EdgeInsets.symmetric(vertical: sy(8)),
-                          child: Row(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Icon(
-                                Icons.auto_awesome,
-                                color: _ink.withValues(alpha: 0.4),
-                                size: sy(24),
-                              ),
-                              SizedBox(width: sx(16)),
-                              Expanded(
-                                child: Text(
-                                  s,
-                                  style: TextStyle(
-                                    color: _ink,
-                                    fontSize: sy(22),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                    ],
-                  ),
+                  child: Text(l10n.recommendationsUnavailable),
                 ),
                 SizedBox(height: sy(32)),
                 FocusableTap(

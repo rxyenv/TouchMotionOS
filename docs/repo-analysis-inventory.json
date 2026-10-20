@@ -1,0 +1,1554 @@
+[
+  {
+    "path": ".editorconfig",
+    "bytes": 0,
+    "lines": 0,
+    "kind": "text",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation": "read"
+  },
+  {
+    "path": ".env.example",
+    "bytes": 0,
+    "lines": 0,
+    "kind": "text",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation": "read"
+  },
+  {
+    "path": ".gitignore",
+    "bytes": 413,
+    "lines": 33,
+    "kind": "text",
+    "sha256": "ca31f244acfd8035e365aad875ef9565b417227f0f04e054d74a8477dad0dc9d",
+    "validation": "read"
+  },
+  {
+    "path": "LICENSE",
+    "bytes": 0,
+    "lines": 0,
+    "kind": "text",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "validation": "read"
+  },
+  {
+    "path": "README.md",
+    "bytes": 90,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "d6ed0a6a49daced018a3eb5f08619ff22e8772c48f4594dc48f882afd63be00f",
+    "validation": "read"
+  },
+  {
+    "path": "Server/PythonServer.py",
+    "bytes": 10600,
+    "lines": 372,
+    "kind": "text",
+    "sha256": "c67b2ca6d718a9207ccce19789dacfb74dc67b04ef4478914a8d995cf49cfbcb",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "Server/requirements.txt",
+    "bytes": 163,
+    "lines": 15,
+    "kind": "text",
+    "sha256": "21fee903e593bd9c556ad98c2ce8e978645441aeeb4eda06f0d85f977750cce4",
+    "validation": "read"
+  },
+  {
+    "path": "backend/README.md",
+    "bytes": 1821,
+    "lines": 47,
+    "kind": "text",
+    "sha256": "6fafa522775e3e54ee2bf52d313d0df6d5759eba36bd7c663a0113a32f89e7c2",
+    "validation": "read"
+  },
+  {
+    "path": "backend/db.py",
+    "bytes": 886,
+    "lines": 31,
+    "kind": "text",
+    "sha256": "433640bd0e61b6143ff48fa9ef4f7e09251091bac284cb899f347b303bcaa9b1",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "backend/game_manifests.json",
+    "bytes": 661,
+    "lines": 20,
+    "kind": "text",
+    "sha256": "bb0faf05650b7ca5f4494aa3aebfcf47487d4844fdf3895a7bbf10d9a9e771ca",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "backend/main.py",
+    "bytes": 5961,
+    "lines": 151,
+    "kind": "text",
+    "sha256": "24af7d17ddaefcd7fa93aecbbb747f111dc4da6257f4efa0eef81d7bd5523d4e",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "backend/requirements.txt",
+    "bytes": 59,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "495b72c5546482380039336854c5fa42cf7f2b1156b58fd55a565ff5ebfc697b",
+    "validation": "read"
+  },
+  {
+    "path": "backend/seed.py",
+    "bytes": 1202,
+    "lines": 36,
+    "kind": "text",
+    "sha256": "17c0e828ee29dbdbcbcce11f60b232e3ef03f6178f3f4748646d0f224c10f87a",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "backend/test_catalog.py",
+    "bytes": 1203,
+    "lines": 26,
+    "kind": "text",
+    "sha256": "6fedfff4a28f1e0e46506360a186ce57b2b448573fd48d397f50f491b2f642f2",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "backend/test_thumbnails.py",
+    "bytes": 1680,
+    "lines": 44,
+    "kind": "text",
+    "sha256": "b056e1355311259cbbc164d9e69d683738f671433afde3c8cc50ddbd248a77d0",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "backend/thumbnails.py",
+    "bytes": 2342,
+    "lines": 61,
+    "kind": "text",
+    "sha256": "b8e37cf769c263f5819c8dcbd1d2a7700358f034e48cf9b5ecdb7333dc0fb524",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "docs/store-spec.md",
+    "bytes": 6437,
+    "lines": 216,
+    "kind": "text",
+    "sha256": "3ede78a45752cf913c802b45e4a4670b097f2c6b87fdf1a281a1ccd72a839241",
+    "validation": "read"
+  },
+  {
+    "path": "docs/windows-vm.md",
+    "bytes": 2535,
+    "lines": 59,
+    "kind": "text",
+    "sha256": "5d24ffb3ee6412dbe834ae74437ade6cf894191ce178af29708c97043ca9250c",
+    "validation": "read"
+  },
+  {
+    "path": "flake.lock",
+    "bytes": 2317,
+    "lines": 100,
+    "kind": "text",
+    "sha256": "f336efac99d882daeffaf886f0a9f2ca23a2db3cfc437803c222c461749ebb4f",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "flake.nix",
+    "bytes": 1047,
+    "lines": 41,
+    "kind": "text",
+    "sha256": "2d863c757a745dd5d5f8ec8c7496bae3e64faac71eb3caeba11d38409a8cc403",
+    "validation": "read"
+  },
+  {
+    "path": "games/dashlands/default.nix",
+    "bytes": 1451,
+    "lines": 64,
+    "kind": "text",
+    "sha256": "609800b1535d73c13256771fdc607f972b774da68d8f45d6cbae9805d26fd838",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/.gitignore",
+    "bytes": 703,
+    "lines": 45,
+    "kind": "text",
+    "sha256": "4a8d984279954e0461e0ffef9b9e7455340a0a762f227c01065a53482a83a4f1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/.metadata",
+    "bytes": 966,
+    "lines": 30,
+    "kind": "text",
+    "sha256": "8c060fc022b9aa731af92ef40bc394680394ffd6aff5cab306c1a893d6f48242",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/README.md",
+    "bytes": 637,
+    "lines": 17,
+    "kind": "text",
+    "sha256": "f0423ae853318282d3313adaa19494a66d849468a429614eac9b9843c7ebbd24",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/analysis_options.yaml",
+    "bytes": 1420,
+    "lines": 28,
+    "kind": "text",
+    "sha256": "e0ea485cfdbc3e12b93efb8679a5ea73ebfe20ea4ca0c473dc594fc2fb274ed5",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/assets/dashlands/dashlands.png",
+    "bytes": 737143,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "149356242c5057bc0ddd79f4453dc38425c729445f316ce1cde42707bc854835",
+    "validation": "PNG signature valid"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSans.ttf",
+    "bytes": 1581884,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "511cc04b442ffcc3b24d65c2cc780bdffaf482b20ba0aebdc8f27b37017ff0f5",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSansDevanagari.ttf",
+    "bytes": 565836,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "6fa05686a8706c83ce06c01ce2a1d27b0641d99b6af6b18c04c1c8a24214b26a",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSansKannada.ttf",
+    "bytes": 557872,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "9addc0d54716112ac85e11bf4f3ce5b167cb91c1337c152d854e878393b5662c",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSansMalayalam.ttf",
+    "bytes": 392048,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "021d71bd2437f79bdf7bcc8c6d4beec447387993fe0ae545360f79a8afe6fe4b",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSansTamil.ttf",
+    "bytes": 224256,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "1b29b0df004da1349788834621642324210cd7eec03ab060ce28babdc5f395e7",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/fonts/NotoSansTelugu.ttf",
+    "bytes": 787664,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "fc68d38500ce2022ccb4c01265b0f3be2183a3adcf1466d46bae81e60887869e",
+    "validation": "font signature 00010000"
+  },
+  {
+    "path": "launcher/assets/slide1/Cat.svg",
+    "bytes": 5539,
+    "lines": 31,
+    "kind": "text",
+    "sha256": "d033d6b68d398c1f79f8683c32af816e2ec39c3fe886036f4e941903bd8d2713",
+    "validation": "XML valid; 30 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Clock.svg",
+    "bytes": 1148,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "ec37209b7a66c42d55bd64bef07195579763cb0ca545e3be7dd409d6bd093e46",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Lamp.svg",
+    "bytes": 1031,
+    "lines": 6,
+    "kind": "text",
+    "sha256": "087716ef38c19c3cb616a25b403754a018b2a4d317a3309dc3f1653ad3778a89",
+    "validation": "XML valid; 5 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Lets.svg",
+    "bytes": 13271,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "47259cb52ecd5481274483cee203060ae080401a1eb528db3f6e6f2b0a6efd08",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Plant.svg",
+    "bytes": 933,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "ed18d44d656ad4e1499a9cf624f79801f0ad38a6a5f2596c760538515b50c038",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Press.svg",
+    "bytes": 50100,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "c0675c24fd7765a056c769e922477062dba2a84aabb352d267c1d512d6afb843",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Shelf.svg",
+    "bytes": 1618,
+    "lines": 12,
+    "kind": "text",
+    "sha256": "ebb10f007dca82bd74d98fe52a0e97489d26ac8d9575cc57602e1f3a19aea661",
+    "validation": "XML valid; 11 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/TV.svg",
+    "bytes": 21819,
+    "lines": 42,
+    "kind": "text",
+    "sha256": "5b8524a8e65ee43bf9866b86fe0781514b653a4988ddf6effdc2ac71299cd2b5",
+    "validation": "XML valid; 41 elements"
+  },
+  {
+    "path": "launcher/assets/slide1/Window.svg",
+    "bytes": 765,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "a3e72caa42320425eab41d11e6b63decbfcafa55a1e4f178a4d476b250481362",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide10/Clock10.svg",
+    "bytes": 1146,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "6238ddf0a6a74102a9f43caba8f65e823452e5b4b6759deea019c9590996bb7d",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide10/Done10.svg",
+    "bytes": 3834,
+    "lines": 4,
+    "kind": "text",
+    "sha256": "39d45141cd10872d6c718c6fa2976bf3129bcfd10b6d759b76a6f82d7f0a73f1",
+    "validation": "XML valid; 3 elements"
+  },
+  {
+    "path": "launcher/assets/slide10/Make10.svg",
+    "bytes": 28357,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "881065ab0239f1f810311af4e4653b293aa24f714c77de2a0f7ce22e1ad6759a",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide10/Tip10.svg",
+    "bytes": 29332,
+    "lines": 320,
+    "kind": "text",
+    "sha256": "fd1cd0df72c99ba7e80635614f28cb3f163baafa8ac0c4221ff4267837facc84",
+    "validation": "XML valid; 69 elements"
+  },
+  {
+    "path": "launcher/assets/slide11/Lady11.svg",
+    "bytes": 59123,
+    "lines": 135,
+    "kind": "text",
+    "sha256": "039cd87080d531ae8cac6a9439e81d6fb026d43604bfd124bea9e806d1d8f356",
+    "validation": "XML valid; 134 elements"
+  },
+  {
+    "path": "launcher/assets/slide11/Ok11.svg",
+    "bytes": 14543,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "5c6b230cb19a41684bcc57eaeb78e5bfe083638fbab96dd596437e237eaa77cf",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide11/People11.svg",
+    "bytes": 78642,
+    "lines": 110,
+    "kind": "text",
+    "sha256": "e0a033d13f3a4ffaa8a045d5e27ab89ba463da0eb9b6ac95123025b916238211",
+    "validation": "XML valid; 109 elements"
+  },
+  {
+    "path": "launcher/assets/slide11/Tree11.svg",
+    "bytes": 4816,
+    "lines": 19,
+    "kind": "text",
+    "sha256": "2e6d3cd34ec33970a64890556ac5d0370036c6a60d2b4d1562643721ea89fd33",
+    "validation": "XML valid; 18 elements"
+  },
+  {
+    "path": "launcher/assets/slide12/slide12.png",
+    "bytes": 6003430,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "164ea6a5d93d8192f2c463befed02c064b161f2b5b073b3d747444319e787cc4",
+    "validation": "PNG signature valid"
+  },
+  {
+    "path": "launcher/assets/slide13/slide13.png",
+    "bytes": 5980923,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "7731ee076242b4d65c35b9e62ebb3325cee1f17a236db8ea1d8ef349058fffe5",
+    "validation": "PNG signature valid"
+  },
+  {
+    "path": "launcher/assets/slide14/Clock14.svg",
+    "bytes": 1139,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "0d6b7ae6eeefbe81c7499c038126bfe621792e923f0f1461c7745e799d300ef1",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide14/System14.svg",
+    "bytes": 68899,
+    "lines": 81,
+    "kind": "text",
+    "sha256": "a6a4aa6516be067a9146424fba31e6d4cbd62a753e8d86b658ca44b7a4eddbf1",
+    "validation": "XML valid; 80 elements"
+  },
+  {
+    "path": "launcher/assets/slide15/slide15.png",
+    "bytes": 73569,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "782253918a14c2e2ebcf7edfbce4ddc78c3dd85c24240313ad9295b2af7d4466",
+    "validation": "PNG signature valid"
+  },
+  {
+    "path": "launcher/assets/slide16/Continue16.svg",
+    "bytes": 6370,
+    "lines": 4,
+    "kind": "text",
+    "sha256": "90c827b7a5ba0ecdcd7aefe01a168b48a8396435305045549bfb0ccc20898087",
+    "validation": "XML valid; 3 elements"
+  },
+  {
+    "path": "launcher/assets/slide16/Great16.svg",
+    "bytes": 27524,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "c77f479c5d71b7af5862471a5287aa6712b202944a212b21a81f124c9cd8d993",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Books2.svg",
+    "bytes": 959,
+    "lines": 10,
+    "kind": "text",
+    "sha256": "38ccace4ea46f6ca30131989c884cf9f05281e20c7d3ebf5889a1485a0547e5a",
+    "validation": "XML valid; 9 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Clock2.svg",
+    "bytes": 1139,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "2fa3f5244f1421236d1b36d7aef830920406cbc7dd96ac848cbe8e3dcc946215",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Device2.svg",
+    "bytes": 427465,
+    "lines": 8105,
+    "kind": "text",
+    "sha256": "733f443b0bab6e8fc75350d991cf53e8dc9532c4827c1541264bb16ed1f16f05",
+    "validation": "XML valid; 1497 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Man2.svg",
+    "bytes": 6685,
+    "lines": 29,
+    "kind": "text",
+    "sha256": "ea6bd101391875bae80605d7a570a04c4b7f1bf8d4ed4e833fd824caa80847d4",
+    "validation": "XML valid; 28 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Now2.svg",
+    "bytes": 16533,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "ba21d80035c74396a0a907a3bc5797bdb7c9643f418d2347f28b003712d75b31",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Plant2.svg",
+    "bytes": 930,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "9441d12d5ea31bbdf1c5ff49416761c949147cb276dfaa89d96b9d2d41ba744d",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/QR2.svg",
+    "bytes": 12979,
+    "lines": 9,
+    "kind": "text",
+    "sha256": "519d48c75187844e55e453860a40a8dc7417cea1a1678fee3422d333f8e44f7e",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Roof2.svg",
+    "bytes": 727,
+    "lines": 6,
+    "kind": "text",
+    "sha256": "03b84646bd1dff5264035c889b8409cb8bb6d56039755b27c29f2e3352b54131",
+    "validation": "XML valid; 5 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Scan2.svg",
+    "bytes": 77305,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "bce73e9452e08b29d72b0fd82cc516d924ab010caef758dfeb7559c34690ed6a",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide2/Window2.svg",
+    "bytes": 65806,
+    "lines": 37,
+    "kind": "text",
+    "sha256": "e78d54f8100b333587e777300c18923eaa88435ae6be9310d61e6fda4e474a25",
+    "validation": "XML valid; 30 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Clock3.svg",
+    "bytes": 1148,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "ec37209b7a66c42d55bd64bef07195579763cb0ca545e3be7dd409d6bd093e46",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Connect3.svg",
+    "bytes": 8450,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "cf92139cd5f430bcb147d548d0f4ce22f344564930dcf30fb3d29321ece2cb62",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Lamp3.svg",
+    "bytes": 1031,
+    "lines": 6,
+    "kind": "text",
+    "sha256": "f3a730f1629ae10c4f0a28922d7da3407866170445271301e1e0082ea84e3276",
+    "validation": "XML valid; 5 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Shelf3.svg",
+    "bytes": 1632,
+    "lines": 12,
+    "kind": "text",
+    "sha256": "4b098e8a4f5d7601fc74b88872b16f3721b73bb65f7f096cdf367db84b682d47",
+    "validation": "XML valid; 11 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Tv3.svg",
+    "bytes": 43613,
+    "lines": 52,
+    "kind": "text",
+    "sha256": "04905a144a9a041766ef55ae51c1bdbf45e35e5f46dcaa86781c784c60781853",
+    "validation": "XML valid; 48 elements"
+  },
+  {
+    "path": "launcher/assets/slide3/Window3.svg",
+    "bytes": 970,
+    "lines": 9,
+    "kind": "text",
+    "sha256": "77fbfcd581a9e973224d7d1757038e702a607115acb8e332a5daf41a57a1b816",
+    "validation": "XML valid; 8 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Clock4.svg",
+    "bytes": 1148,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "ec37209b7a66c42d55bd64bef07195579763cb0ca545e3be7dd409d6bd093e46",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Frame4.svg",
+    "bytes": 2170,
+    "lines": 26,
+    "kind": "text",
+    "sha256": "74e6c88532cf28cb0659fd30e39532f7eb081e2a3ae3027c2ae9536ff66cc82f",
+    "validation": "XML valid; 23 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Lamp4.svg",
+    "bytes": 1306,
+    "lines": 8,
+    "kind": "text",
+    "sha256": "e0bb5ccb9c7d7f5d44e4d2dcf05d3bf946fbd5d04b5997519b9896fa17a93ecf",
+    "validation": "XML valid; 7 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Lets4.svg",
+    "bytes": 24078,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "9a29364adb52c681683712458e0b0c9bf3f138e6d63330c284fed7a3afc3356b",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Sofa4.svg",
+    "bytes": 6339,
+    "lines": 37,
+    "kind": "text",
+    "sha256": "ce9ba29fc647dadfdb1801c9e345b4c071381890d9f5169afa516edc4333eafe",
+    "validation": "XML valid; 36 elements"
+  },
+  {
+    "path": "launcher/assets/slide4/Tv4.svg",
+    "bytes": 21885,
+    "lines": 42,
+    "kind": "text",
+    "sha256": "e93430d9c3a4d8a2b51894835bcb10f79d5c0586e9c452fde246136f73aebb25",
+    "validation": "XML valid; 41 elements"
+  },
+  {
+    "path": "launcher/assets/slide5/Center5.svg",
+    "bytes": 32473,
+    "lines": 42,
+    "kind": "text",
+    "sha256": "6e05bbf08874fbd375b954d9ddccdafd564623e4844a6e31c7be293dc7d5dabd",
+    "validation": "XML valid; 41 elements"
+  },
+  {
+    "path": "launcher/assets/slide5/Lamp5.svg",
+    "bytes": 1194,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "febc493d12210546452fd631bc5faa56a9d9015d26e0dac634eda93b673b66af",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide5/Plant5.svg",
+    "bytes": 1034,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "846657b9b0a2f6d0a070acaacbb38916d89b6ec648d82e205edc5025ce38565a",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide5/Subtitle5.svg",
+    "bytes": 22194,
+    "lines": 32,
+    "kind": "text",
+    "sha256": "e150626955390cecd6612ae9ab38aea8e7f6e6b07a048f4107ffa4d1028da9bc",
+    "validation": "XML valid; 31 elements"
+  },
+  {
+    "path": "launcher/assets/slide5/Tv5.svg",
+    "bytes": 25575,
+    "lines": 50,
+    "kind": "text",
+    "sha256": "7fafdc00e3ec15bdca71bed5807af2b5985443bcd0022290183a8c5bbf174651",
+    "validation": "XML valid; 47 elements"
+  },
+  {
+    "path": "launcher/assets/slide6/Alright6.svg",
+    "bytes": 42235,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "8473e243e409fcdf1e426b13f337e1587d5a969b920188d815c8a4928baaf414",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide6/Frame6.svg",
+    "bytes": 1859,
+    "lines": 24,
+    "kind": "text",
+    "sha256": "a21b1b92711ad542dca271053be11a408b1c526f3392de82eff580fe32b7274f",
+    "validation": "XML valid; 21 elements"
+  },
+  {
+    "path": "launcher/assets/slide6/Sofa6.svg",
+    "bytes": 6328,
+    "lines": 37,
+    "kind": "text",
+    "sha256": "67b7f9597e8ebee966c6a6695c39485133de3407e62fbb43e708ea953e7d97ce",
+    "validation": "XML valid; 36 elements"
+  },
+  {
+    "path": "launcher/assets/slide7/Clean7.svg",
+    "bytes": 23785,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "ee98c05927503fd46c1e3bd241c3f2f320ac199c18827b665c4fb7836e65200c",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide7/Clock7.svg",
+    "bytes": 1146,
+    "lines": 7,
+    "kind": "text",
+    "sha256": "2ca6d1dc422855516683565bac6965a4617a80cc5ca61fc4d90f2e179c8a4990",
+    "validation": "XML valid; 6 elements"
+  },
+  {
+    "path": "launcher/assets/slide7/Sofa7.svg",
+    "bytes": 14654,
+    "lines": 61,
+    "kind": "text",
+    "sha256": "70a1841fd670d145d136bb53e0825813366958ed5c9348d9791ef05608c67f9f",
+    "validation": "XML valid; 60 elements"
+  },
+  {
+    "path": "launcher/assets/slide7/Tip7.svg",
+    "bytes": 4720,
+    "lines": 5,
+    "kind": "text",
+    "sha256": "ed0614dcc9234a24307a93d16e2ee1faa3d0385c9fe98d60b4f97a9b42c33efc",
+    "validation": "XML valid; 4 elements"
+  },
+  {
+    "path": "launcher/assets/slide8/Avoid8.svg",
+    "bytes": 45158,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "51edccd9bc7c887931b8e07200176ecf4e55a3a4e1bfac9be1b8cfb8d15a0134",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide8/Dress8.svg",
+    "bytes": 118275,
+    "lines": 2481,
+    "kind": "text",
+    "sha256": "2d87e6d62f08e34976048b3dbb5a8fcc967a8528c05b46aa5c79a2ab84fc00b6",
+    "validation": "XML valid; 481 elements"
+  },
+  {
+    "path": "launcher/assets/slide8/Tip8.svg",
+    "bytes": 5420,
+    "lines": 5,
+    "kind": "text",
+    "sha256": "89c4135644d28e2468851aae80380b7c084802b3650c9913cf2ce137f9d08a9a",
+    "validation": "XML valid; 4 elements"
+  },
+  {
+    "path": "launcher/assets/slide9/Avoid9.svg",
+    "bytes": 21163,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "951b63d5eef9666da6b28ae0d4d797e5b4c59daf136dfebb83603890de2f531b",
+    "validation": "XML valid; 2 elements"
+  },
+  {
+    "path": "launcher/assets/slide9/Frame9.svg",
+    "bytes": 1861,
+    "lines": 24,
+    "kind": "text",
+    "sha256": "6abc64ce099668b8d053967ebbda0f6db3b803c4f62efc166858ceb56957706d",
+    "validation": "XML valid; 21 elements"
+  },
+  {
+    "path": "launcher/assets/slide9/Tip9.svg",
+    "bytes": 5368,
+    "lines": 5,
+    "kind": "text",
+    "sha256": "fedd08065f6488766a55c9a5a65476d6d8340f2187be0f2ec54f9cc3b2426b09",
+    "validation": "XML valid; 4 elements"
+  },
+  {
+    "path": "launcher/assets/slide9/Tv9.svg",
+    "bytes": 20700,
+    "lines": 191,
+    "kind": "text",
+    "sha256": "8e6e20e1303ba5b6016d10de5fa13597c14300c8bf89c5bf2625a7cb46e814e8",
+    "validation": "XML valid; 157 elements"
+  },
+  {
+    "path": "launcher/assets/slide9/Wall9.svg",
+    "bytes": 591,
+    "lines": 4,
+    "kind": "text",
+    "sha256": "ff179803c0e27a453ff9bef965c3b7ba01c596fbd9155c6ecb0d06a9424a3eb5",
+    "validation": "XML valid; 3 elements"
+  },
+  {
+    "path": "launcher/default.nix",
+    "bytes": 324,
+    "lines": 16,
+    "kind": "text",
+    "sha256": "89ddd4821082d26fd60a286686f3b334443179519188ec237c7f352bded90237",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/l10n.yaml",
+    "bytes": 97,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "30981e598ddc284f51e4bb899a35cc12515a8d6531d26d91bcb183d7c01132b4",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/game_thumbnail.dart",
+    "bytes": 973,
+    "lines": 39,
+    "kind": "text",
+    "sha256": "6eac57910a7be5e283639ff8de1a7aecd12fff771a7c9b1c8ecf6f86274898b0",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/gamepad_navigator.dart",
+    "bytes": 4643,
+    "lines": 136,
+    "kind": "text",
+    "sha256": "4beaaf096e74067d5294e515d0d18acc78d0a24d62f8b9290cc9de53b2b8dab1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_en.arb",
+    "bytes": 3605,
+    "lines": 117,
+    "kind": "text",
+    "sha256": "d0c55f87ac4c8389830c0997094e5f2d3ba7a48a7f7a8a215629cffa29164da9",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/l10n/app_hi.arb",
+    "bytes": 5203,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "a8c11a0120e33796765554c7e5f9cd30cfdcd13242cad97f7e88e13c697a4f72",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/l10n/app_kn.arb",
+    "bytes": 5545,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "f5a96494ed3217d5ba28f46247a425b5fb8d5b4e4c27fc3912c82155da41f946",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations.dart",
+    "bytes": 16869,
+    "lines": 618,
+    "kind": "text",
+    "sha256": "5897c5dc15e05231b4ed5469188000dbfe547359a9c3fc14ea74c1f24f82a624",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_en.dart",
+    "bytes": 5329,
+    "lines": 258,
+    "kind": "text",
+    "sha256": "f14c4e7f02429e256ff7e422dfb59349e42efdec61ebf168290ddee67c942133",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_hi.dart",
+    "bytes": 7452,
+    "lines": 254,
+    "kind": "text",
+    "sha256": "51c1eee48624be719df1ed75f89e8291b592131d7c06db3efa4a51b58ce0ea42",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_kn.dart",
+    "bytes": 7802,
+    "lines": 255,
+    "kind": "text",
+    "sha256": "82699c37dd683749c50253ea51fca284f01cd2f3bbe5f13eeb924d382184939a",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_ml.dart",
+    "bytes": 8569,
+    "lines": 257,
+    "kind": "text",
+    "sha256": "23884843585d2d0587cf51400669984584d91866d97411f3c44ae26d94f0fe14",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_ta.dart",
+    "bytes": 8645,
+    "lines": 261,
+    "kind": "text",
+    "sha256": "cecf80789a3ccd5ea0ebd45434164a7eaac6386a8f501881e354f76dd2db0bad",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_localizations_te.dart",
+    "bytes": 8062,
+    "lines": 255,
+    "kind": "text",
+    "sha256": "814b1f060aedece192c91c392ebd19228eb1041353b4106ba98d551fc6394440",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/l10n/app_ml.arb",
+    "bytes": 6298,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "5bab2d09018a99cd5e964759b8b3d743cbb0ffce28985046e0fd566f79828cdc",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/l10n/app_ta.arb",
+    "bytes": 6354,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "d0a4f6f1c4fbd4cd90863f4e8470e6d08aa60ecf243bb054ea9a14045e3c8662",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/l10n/app_te.arb",
+    "bytes": 5806,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "f24898a39853d6babd84299da511204b1fb68d7e26a86976df8d742f3de58b28",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/lib/languages.dart",
+    "bytes": 621,
+    "lines": 18,
+    "kind": "text",
+    "sha256": "836cc5df840fe7bca3e565238270f847a4b47ba4c6d6b1adaf4c596a40396aec",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/main.dart",
+    "bytes": 9362,
+    "lines": 305,
+    "kind": "text",
+    "sha256": "d533a5998aee68f7f19b7f769980f10902d74d5d2d32b13cd57a8e5f41bfe144",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/onboarding_state.dart",
+    "bytes": 1875,
+    "lines": 60,
+    "kind": "text",
+    "sha256": "99a07a3197b1fc111b6f995f17298f50e105c9a50c12ddaee90ef354df1cfe10",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/remote_gate.dart",
+    "bytes": 8654,
+    "lines": 282,
+    "kind": "text",
+    "sha256": "d0055bbc501c06cca2e8fba5e4d49aec438e313b61567cb5209bd0fde33dc6f2",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/remote_service.dart",
+    "bytes": 2690,
+    "lines": 87,
+    "kind": "text",
+    "sha256": "381cdd2a4935705e3799e356b95db361d25e2f66ff159856cc076a85c802b599",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/home_screen.dart",
+    "bytes": 9131,
+    "lines": 285,
+    "kind": "text",
+    "sha256": "ab215abfd0dfaa9039de4e449041c0a72103ec6a62534ec9d3dc0d9382e930cb",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/language_screen.dart",
+    "bytes": 6423,
+    "lines": 166,
+    "kind": "text",
+    "sha256": "8a5f8bd5bfe9c18f3e49fe69ca31464d15e50ef8e9d7a3e09df8d26f087e91db",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/library_screen.dart",
+    "bytes": 7865,
+    "lines": 246,
+    "kind": "text",
+    "sha256": "ba373f6d12f07f07f7fb4d37461049868dd5a554b99dd086b87a70ffc5cbe6a7",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/organisation_screen.dart",
+    "bytes": 8613,
+    "lines": 259,
+    "kind": "text",
+    "sha256": "777987aeed10686b7192aedc51b343b1037075646ead782c1931dbb1ce1ea5f3",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/patient_profile_screen.dart",
+    "bytes": 14560,
+    "lines": 399,
+    "kind": "text",
+    "sha256": "9910aebb2790a23a6ec9027c898628a5bb62e887bdb2b77d666c098d9b102d23",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/physio_screen.dart",
+    "bytes": 5400,
+    "lines": 162,
+    "kind": "text",
+    "sha256": "e90782e138f2cab2594f23fb36228f84e62192cadc481238bbf0788b79fa1d5e",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/settings_screen.dart",
+    "bytes": 40453,
+    "lines": 1252,
+    "kind": "text",
+    "sha256": "08f8aa18eb2d72ca557fb602b5bf2ca94d0ee54edb930631e859f60ed2fcba9e",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide1.dart",
+    "bytes": 3652,
+    "lines": 149,
+    "kind": "text",
+    "sha256": "e64fecd18caebee745c341524a9d6d432a917d71284e5e101c82a0e2d0acf653",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide10.dart",
+    "bytes": 2141,
+    "lines": 84,
+    "kind": "text",
+    "sha256": "e81958b360eed77ab0b7d298ec14dacf2a05b7be70dc3fa35243e682a87558a4",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide11.dart",
+    "bytes": 1915,
+    "lines": 74,
+    "kind": "text",
+    "sha256": "41804f4a2a26e85c93d0d471e841c20e98a72a9a3f4560cf8bc5c21b6ed34583",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide12.dart",
+    "bytes": 291,
+    "lines": 12,
+    "kind": "text",
+    "sha256": "e3f55c6c2b74d25ec81c6944d0899e193871ad675ab026cf9d1f8909702d39a5",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide13.dart",
+    "bytes": 291,
+    "lines": 12,
+    "kind": "text",
+    "sha256": "3c3f93743f4f896aaf9e3800cb05c29ce66e65a717bfc56de25c3612f7452690",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide14.dart",
+    "bytes": 1340,
+    "lines": 51,
+    "kind": "text",
+    "sha256": "b8ea2ee0515a69127ced3a60ad14c11b400b9d7805661c869324614c33994482",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide15.dart",
+    "bytes": 291,
+    "lines": 12,
+    "kind": "text",
+    "sha256": "5c68919539b821ff2d22d86d700039b57f4c11f4e11405de8fe0391137fb057e",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide16.dart",
+    "bytes": 1962,
+    "lines": 65,
+    "kind": "text",
+    "sha256": "0258d99adae4c6fbe22d2934b3261d83cd4cf922673dfde4d55e5f2a480840b7",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide2.dart",
+    "bytes": 3588,
+    "lines": 142,
+    "kind": "text",
+    "sha256": "4324e2f92e46e8e7fe4ba57b4a4bf457e692a136b2abd1a50c31bc2f2c10afc1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide3.dart",
+    "bytes": 2750,
+    "lines": 109,
+    "kind": "text",
+    "sha256": "e5edf6aba56a40abcc6e47d7c2887a8c2b40ba35058fbdfc9a59a1c9a7ae8bdd",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide4.dart",
+    "bytes": 3010,
+    "lines": 120,
+    "kind": "text",
+    "sha256": "acdd2b372d2e3765e1d6093054e3da321e788bd09415e91ffa74c634ce132057",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide5.dart",
+    "bytes": 1925,
+    "lines": 74,
+    "kind": "text",
+    "sha256": "7a3069c674f03a36478cf8cac05f7051bb076a59c069523c02b3c358fd7525c9",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide6.dart",
+    "bytes": 1860,
+    "lines": 73,
+    "kind": "text",
+    "sha256": "5f533c9bba2e3371b00e3b50c43f207200a05aea3ba921ff9a865fa673aa0717",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide7.dart",
+    "bytes": 1904,
+    "lines": 74,
+    "kind": "text",
+    "sha256": "13539bc5d7c41f6dca65bfd82df98efe1e47267b5350b908994009341c9da910",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide8.dart",
+    "bytes": 1632,
+    "lines": 64,
+    "kind": "text",
+    "sha256": "3290cb0881757ca13458261e444232dcb77df57860656e63bdf23a9218f30273",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/slide9.dart",
+    "bytes": 2712,
+    "lines": 108,
+    "kind": "text",
+    "sha256": "2e062d8ab1002890a1b6098b26c1f24460f51900988567f96481e9924eed44e1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/store_screen.dart",
+    "bytes": 13292,
+    "lines": 430,
+    "kind": "text",
+    "sha256": "08fb6c4ebeb656a36a45e27a4636d688bee36832c81e31b3098298d5a63f9f33",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/screens/wifi_onboarding_screen.dart",
+    "bytes": 14753,
+    "lines": 508,
+    "kind": "text",
+    "sha256": "479b667279aaca790dc9fd59e21bcd7660fc6c46884d80a4c25b3b1069ef8bae",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/session.dart",
+    "bytes": 2457,
+    "lines": 78,
+    "kind": "text",
+    "sha256": "087a54753172bf35908f50a2bbc8469889837103d6f0aeaedf82b67599e4a530",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/store_client.dart",
+    "bytes": 1951,
+    "lines": 78,
+    "kind": "text",
+    "sha256": "1d0da44236d7a3e2b49e908ac204aa15c3f5b3e676c8b4a6daeac16e72425d41",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/widgets/focusable_tap.dart",
+    "bytes": 1398,
+    "lines": 49,
+    "kind": "text",
+    "sha256": "5459b2bdb4154d67a1afbc26f439a3d6b4c08c63766e0cc20397c721658bfb0e",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/lib/widgets/power_button.dart",
+    "bytes": 5521,
+    "lines": 173,
+    "kind": "text",
+    "sha256": "2608516b3dc72b0849f6a01a006dc6d6868e7b9c8e9165dedbf17c2f33b64098",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/.gitignore",
+    "bytes": 18,
+    "lines": 1,
+    "kind": "text",
+    "sha256": "5ded4f1a9d10d34bf6ee5beb0711d88ee2ef07b0f07ace9ed77935a246e8eb82",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/CMakeLists.txt",
+    "bytes": 5168,
+    "lines": 136,
+    "kind": "text",
+    "sha256": "2db8cb3a1dc901c912a77a830c836217898a99bfb581f024d45a552e0ae392c3",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/flutter/CMakeLists.txt",
+    "bytes": 2815,
+    "lines": 88,
+    "kind": "text",
+    "sha256": "787189e2623313cfee590a0b553338eb9fc68b3af922ddd77c5d39c75f989aeb",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/flutter/generated_plugin_registrant.cc",
+    "bytes": 428,
+    "lines": 15,
+    "kind": "text",
+    "sha256": "c2c9186cf5d019b3112175d73da275ea2d72ff10eb9768a86b1bb87882afff7f",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/flutter/generated_plugin_registrant.h",
+    "bytes": 303,
+    "lines": 15,
+    "kind": "text",
+    "sha256": "00f93bb5b1faefdede8f6065df327522900fb0b8efee86bacf424fd947ed14bb",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/flutter/generated_plugins.cmake",
+    "bytes": 756,
+    "lines": 24,
+    "kind": "text",
+    "sha256": "4d50f2fedcb66fbcb2ab0db71d74bc15bc94d5de7779f89c98e1ff2c95a7839f",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/runner/CMakeLists.txt",
+    "bytes": 974,
+    "lines": 26,
+    "kind": "text",
+    "sha256": "8cdcfd911e770fd7d511c97c7bce6559486a815352a47c953f7ef632e236d2cc",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/runner/main.cc",
+    "bytes": 180,
+    "lines": 6,
+    "kind": "text",
+    "sha256": "ea23f7cdf74091d63bba29ef60486370b766157b848f0cfe62bd8b1c1695a0c1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/runner/my_application.cc",
+    "bytes": 6012,
+    "lines": 162,
+    "kind": "text",
+    "sha256": "bb5389860f734e43d557119ce616b81e256a62ac003596bf76016f6b599bddd1",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/linux/runner/my_application.h",
+    "bytes": 451,
+    "lines": 21,
+    "kind": "text",
+    "sha256": "a4218d7ac0db8a9a6716daf216b2d4fc6bdc7ac647e3183078b2c962ebdfcf70",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/pubspec.lock",
+    "bytes": 11271,
+    "lines": 391,
+    "kind": "text",
+    "sha256": "dd31982e7cd09cdd999c0c59a7cf305412a7613fea91e57f1322c771758b841a",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/pubspec.lock.json",
+    "bytes": 14218,
+    "lines": 488,
+    "kind": "text",
+    "sha256": "d04239084dac7b096d1f953b8e57ea3ff43762a17831a9638d36a53614ae6b3d",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "launcher/pubspec.yaml",
+    "bytes": 4203,
+    "lines": 121,
+    "kind": "text",
+    "sha256": "bccb1fff8c55dfddae0cfdc7da77f5ad7c3d8064aeae6cdcb41869712b40c727",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/test/remote_service_test.dart",
+    "bytes": 374,
+    "lines": 15,
+    "kind": "text",
+    "sha256": "7d81d3d8727153a3a3f0b8e3a77e50ac3d69b7e30ba2cc01f7eba6825237ac85",
+    "validation": "read"
+  },
+  {
+    "path": "launcher/test/widget_test.dart",
+    "bytes": 756,
+    "lines": 26,
+    "kind": "text",
+    "sha256": "95051b1236ebfb780b37f7d32dc37418bd9148e20cd219ad308ecf2956b6bcb6",
+    "validation": "read"
+  },
+  {
+    "path": "os/flake.lock",
+    "bytes": 1085,
+    "lines": 48,
+    "kind": "text",
+    "sha256": "c3f3fbf93b3f8a9af97e8c30be40cd2362144dacc35c611913738101fc423cf6",
+    "validation": "JSON valid"
+  },
+  {
+    "path": "os/flake.nix",
+    "bytes": 1009,
+    "lines": 41,
+    "kind": "text",
+    "sha256": "35c58352ccbc4c3e874b9003ec5f50d5fdbc39a8b231d6fb2196066980983860",
+    "validation": "read"
+  },
+  {
+    "path": "os/hosts/appliance/default.nix",
+    "bytes": 1552,
+    "lines": 54,
+    "kind": "text",
+    "sha256": "b9bf72b3ad93b0ddf9a214e3aeff1fe7d5f16dc32d0f94ab2a20edcefad10559",
+    "validation": "read"
+  },
+  {
+    "path": "os/hosts/appliance/disko.nix",
+    "bytes": 1552,
+    "lines": 56,
+    "kind": "text",
+    "sha256": "c81bd1047ecfe612c98fd4863566a26e46d5a96b9c4a16dc55ff5b0984a200c9",
+    "validation": "read"
+  },
+  {
+    "path": "os/hosts/appliance/hardware.nix",
+    "bytes": 663,
+    "lines": 27,
+    "kind": "text",
+    "sha256": "fc9d2b33b93ae85d2599f97ef994a9ba0e6bdaf1d94755741e830980c45a2fa3",
+    "validation": "read"
+  },
+  {
+    "path": "os/hosts/iso/default.nix",
+    "bytes": 3040,
+    "lines": 101,
+    "kind": "text",
+    "sha256": "a5745ad7c71f777bd8db011d41106f4423ffb6a07ec1ef15924efb0696ccc08a",
+    "validation": "read"
+  },
+  {
+    "path": "os/hosts/vm/default.nix",
+    "bytes": 2222,
+    "lines": 53,
+    "kind": "text",
+    "sha256": "66b2fb8421bcd2b58670a4952574248f993cc3b7967cb7d19450e92ade7412a5",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/kiosk/default.nix",
+    "bytes": 2245,
+    "lines": 61,
+    "kind": "text",
+    "sha256": "f28c8c72a05f4e5dda998ad0e27464f7c854b842ce5a566d05786b38e6be198e",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/services/__pycache__/tomoro-remote-setup.cpython-313.pyc",
+    "bytes": 9842,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "dc57b4ea233f4624aad474b49f5ca943610c83657f5905afdb4897df20aa1bed",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/services/python-server.nix",
+    "bytes": 2719,
+    "lines": 88,
+    "kind": "text",
+    "sha256": "ca1d79a280cff5b14f0ab6e95fc17c9baf3b493e609b432ba4ecfaa1eec5c5b5",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/services/tomoro-remote-setup.nix",
+    "bytes": 1141,
+    "lines": 31,
+    "kind": "text",
+    "sha256": "b1f9096f449bf73bef310feb000516e2299feea644307b571fb00227347e81ac",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/services/tomoro-remote-setup.py",
+    "bytes": 5404,
+    "lines": 143,
+    "kind": "text",
+    "sha256": "e826bbf9f3abab54fc50fec6177098e3e021c993ec07d52ef857865ccb285080",
+    "validation": "Python AST valid"
+  },
+  {
+    "path": "os/modules/services/tomoro-store.nix",
+    "bytes": 1415,
+    "lines": 49,
+    "kind": "text",
+    "sha256": "d585a843f4306ead2b36040f60bef9b95886113597f902289a8cbd654126bcda",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/autologin.nix",
+    "bytes": 335,
+    "lines": 10,
+    "kind": "text",
+    "sha256": "b3a2ee19f439b66d1acbaec1c3b173b5e6af86e60c4a5ac2dee930dfa77028d9",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/boot.nix",
+    "bytes": 673,
+    "lines": 25,
+    "kind": "text",
+    "sha256": "27c96d9d22c6b915389afe2f1405f18c3eaba3053f7abd0aa9e8cd318c68233b",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/debug-ssh.nix",
+    "bytes": 324,
+    "lines": 17,
+    "kind": "text",
+    "sha256": "c514fab815d9d70975fb8c5746783527b594a551e6715fb6186854f209b08443",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/ota-update.nix",
+    "bytes": 3149,
+    "lines": 91,
+    "kind": "text",
+    "sha256": "7351a54be4511e3cd79bdb147e6d6adc0207edf5d3cf2855a71be2befc7a0d07",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/plymouth-theme.nix",
+    "bytes": 2042,
+    "lines": 51,
+    "kind": "text",
+    "sha256": "6f5ac14e5c04518da94399f85b685540a738634bf524a75e3e66c330d3f26000",
+    "validation": "read"
+  },
+  {
+    "path": "os/modules/system/quiet-boot.nix",
+    "bytes": 543,
+    "lines": 22,
+    "kind": "text",
+    "sha256": "e46c23effe4c3027fb70a2114e87031254b5a112ae1420d3b89e8ed5ed552cd0",
+    "validation": "read"
+  },
+  {
+    "path": "platform/Cargo.lock",
+    "bytes": 37078,
+    "lines": 1492,
+    "kind": "text",
+    "sha256": "11eadff5e00e6ef32a28dc6dd7e573d3a9a9a7c44d1333c8da55944c37fa6264",
+    "validation": "TOML valid"
+  },
+  {
+    "path": "platform/Cargo.toml",
+    "bytes": 72,
+    "lines": 3,
+    "kind": "text",
+    "sha256": "5e792c5a288d9321aea0169b67edcf454dcc316da4d97f3572773adfd5ffc477",
+    "validation": "TOML valid"
+  },
+  {
+    "path": "platform/crates/network/Cargo.toml",
+    "bytes": 342,
+    "lines": 14,
+    "kind": "text",
+    "sha256": "af5153cf70955dc56cf45b45b34290ebfb46ba97c19f3ef752fdd4db0a9d9f33",
+    "validation": "TOML valid"
+  },
+  {
+    "path": "platform/crates/network/src/lib.rs",
+    "bytes": 14070,
+    "lines": 418,
+    "kind": "text",
+    "sha256": "f5d31499800fa7afdd91d8df3978c263aac5fbab64b44be70f3afc52997b50a1",
+    "validation": "read"
+  },
+  {
+    "path": "platform/crates/network/src/main.rs",
+    "bytes": 2929,
+    "lines": 74,
+    "kind": "text",
+    "sha256": "1816056b80d3e98319c7ab8f22bcb339278c57cbf9dba4ba12f5b590e272da77",
+    "validation": "read"
+  },
+  {
+    "path": "platform/crates/store/Cargo.toml",
+    "bytes": 489,
+    "lines": 19,
+    "kind": "text",
+    "sha256": "cefc9e9be84ebbe94170705fc4501173cf07cb18241b5f216aa4850391524213",
+    "validation": "TOML valid"
+  },
+  {
+    "path": "platform/crates/store/src/main.rs",
+    "bytes": 19043,
+    "lines": 511,
+    "kind": "text",
+    "sha256": "51ab7b5364d74ad2f703b427044d41a1c05a001ffe697f5cfd9171b69718ec05",
+    "validation": "read"
+  },
+  {
+    "path": "platform/default.nix",
+    "bytes": 426,
+    "lines": 18,
+    "kind": "text",
+    "sha256": "938a6e1b93dd97e7d0bd450c85b6bcb203aafed90e58d4e9666635850c24ea88",
+    "validation": "read"
+  },
+  {
+    "path": "rust-learning-guide.pdf",
+    "bytes": 36845,
+    "lines": null,
+    "kind": "binary",
+    "sha256": "e57744dbc6f0d8b86a18f53829433a012b69b33bc1ddf603464f386b97d3e4f4",
+    "validation": "read"
+  },
+  {
+    "path": "tools/run-vm.ps1",
+    "bytes": 996,
+    "lines": 30,
+    "kind": "text",
+    "sha256": "444070f32301019860f8953aa88a22a411db50f1c7ca961ff90284216355bbb0",
+    "validation": "read"
+  },
+  {
+    "path": "tools/simulator/run.sh",
+    "bytes": 585,
+    "lines": 26,
+    "kind": "text",
+    "sha256": "c1cdd6554994317be7f2e0c39fc53e4031769a212857ce94c90971d4985d36f3",
+    "validation": "read"
+  }
+]

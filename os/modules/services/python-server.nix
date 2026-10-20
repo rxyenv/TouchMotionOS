@@ -48,7 +48,7 @@ in
       };
       script = ''
         mkdir -p ${sitePackages}
-        marker="${sitePackages}/.installed-${builtins.hashFile "sha256" (serverSrc + "/requirements.txt")}"
+        marker="${sitePackages}/.installed-${builtins.hashFile "sha256" ../../../Server/requirements.txt}"
         if [ ! -f "$marker" ]; then
           ${pkgs.python3Packages.pip}/bin/pip3 install \
             --no-cache-dir \

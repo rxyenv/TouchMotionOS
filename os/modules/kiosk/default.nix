@@ -20,8 +20,8 @@ in
   environment.systemPackages = [ launcher platform pkgs.iw pkgs.wpa_supplicant pkgs.steam-run ];
 
   # The launcher inherits the systemd service PATH, which does not include
-  # environment.systemPackages. Make its game runtime available explicitly.
-  systemd.services.cage-tty1.path = [ pkgs.steam-run ];
+  # environment.systemPackages. Make network control and the game runtime available explicitly.
+  systemd.services.cage-tty1.path = [ platform pkgs.steam-run ];
   # PAM sessions can leave capabilities on Cage's child processes.
   # Bubblewrap rejects those capabilities before starting steam-run.
   # Cage uses logind for device access and does not need capabilities.

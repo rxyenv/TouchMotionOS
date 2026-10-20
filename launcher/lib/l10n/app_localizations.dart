@@ -373,7 +373,7 @@ abstract class AppLocalizations {
   /// No description provided for @physioAssigned.
   ///
   /// In en, this message translates to:
-  /// **'Dr. Priya Sharma — your assigned physiotherapist'**
+  /// **'Contact your care team to confirm your assigned physiotherapist.'**
   String get physioAssigned;
 
   /// No description provided for @consultNow.
@@ -403,13 +403,13 @@ abstract class AppLocalizations {
   /// No description provided for @consultRequested.
   ///
   /// In en, this message translates to:
-  /// **'Consult requested'**
+  /// **'Consultation request submitted. Awaiting confirmation.'**
   String get consultRequested;
 
   /// No description provided for @appointmentRequested.
   ///
   /// In en, this message translates to:
-  /// **'Appointment requested'**
+  /// **'Appointment request submitted. Your appointment is not confirmed yet.'**
   String get appointmentRequested;
 
   /// No description provided for @physioNotified.
@@ -567,6 +567,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search time zones…'**
   String get searchTimeZones;
+
+  /// No description provided for @physioPatientRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a patient before submitting a request.'**
+  String get physioPatientRequired;
+
+  /// No description provided for @physioRequestFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not confirm submission. Check with your care team before retrying.'**
+  String get physioRequestFailed;
+
+  /// No description provided for @patientsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Patient sign-in is unavailable. Please try again later.'**
+  String get patientsUnavailable;
+
+  /// No description provided for @noPatients.
+  ///
+  /// In en, this message translates to:
+  /// **'No patients are available.'**
+  String get noPatients;
+
+  /// No description provided for @signInUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not complete sign-in. Please try again.'**
+  String get signInUnavailable;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @weekUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly progress is not available yet.'**
+  String get weekUnavailable;
+
+  /// No description provided for @routineUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your prescribed routine is not available yet.'**
+  String get routineUnavailable;
+
+  /// No description provided for @recommendationsUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your recommendations are not available yet.'**
+  String get recommendationsUnavailable;
 }
 
 class _AppLocalizationsDelegate

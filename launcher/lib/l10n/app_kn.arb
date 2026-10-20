@@ -7,7 +7,6 @@
   "cancel": "ರದ್ದುಮಾಡಿ",
   "close": "ಮುಚ್ಚಿ",
   "continueLabel": "ಮುಂದುವರಿಸಿ",
-
   "goodMorning": "ಶುಭೋದಯ!",
   "goodAfternoon": "ನಮಸ್ಕಾರ!",
   "goodEvening": "ಶುಭ ಸಂಜೆ!",
@@ -19,15 +18,12 @@
   "settings": "ಸೆಟ್ಟಿಂಗ್‌ಗಳು",
   "taglineSkyHopper": "ನಗರದ ಮೇಲೆ ಹಾರಿ — ಒಂದೊಂದು ಜಿಗಿತದಲ್ಲಿ",
   "taglineCatNap": "ನಿಮ್ಮ ಚಲನೆಗಳಿಂದ ಬೆಕ್ಕನ್ನು ಎಚ್ಚರವಾಗಿಡಿ",
-
   "whoIsPlaying": "ಇಂದು ಯಾರು ಆಡುತ್ತಿದ್ದಾರೆ?",
   "chooseYourName": "ನಿಮ್ಮ ಹೆಸರು ಆರಿಸಿ, ನಂತರ ಆರೈಕೆದಾರರು ನೀಡಿದ ಕೋಡ್ ನಮೂದಿಸಿ",
   "selectPatient": "ರೋಗಿಯನ್ನು ಆರಿಸಿ",
   "otpError": "ಕೋಡ್ ಹೊಂದಾಣಿಕೆಯಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-
   "chooseLanguage": "ನಿಮ್ಮ ಭಾಷೆಯನ್ನು ಆರಿಸಿ",
   "voiceGuideHint": "ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ ಈ ಭಾಷೆಯಲ್ಲಿ ನಿಮ್ಮೊಂದಿಗೆ ಮಾತನಾಡುತ್ತದೆ",
-
   "goodMorningName": "ಶುಭೋದಯ, {name}!",
   "goodAfternoonName": "ನಮಸ್ಕಾರ, {name}!",
   "goodEveningName": "ಶುಭ ಸಂಜೆ, {name}!",
@@ -48,16 +44,11 @@
   "sugg1": "ಅದ್ಭುತ! ಸತತ ಎರಡು ದಿನ.",
   "sugg2": "ಇಂದು ನಿಧಾನವಾಗಿ, ಪೂರ್ಣವಾಗಿ ಕೈ ಎತ್ತಿ ನೋಡಿ.",
   "sugg3": "ಪ್ರಾರಂಭಿಸುವ ಮೊದಲು ನೀರು ಕುಡಿಯಿರಿ.",
-
-  "physioAssigned": "ಡಾ. ಪ್ರಿಯಾ ಶರ್ಮಾ — ನಿಮ್ಮ ಫಿಸಿಯೋಥೆರಪಿಸ್ಟ್",
   "consultNow": "ಈಗ ಸಮಾಲೋಚಿಸಿ",
   "consultNowSub": "ಪ್ರಶ್ನೆ ಕೇಳಿ ಅಥವಾ ನಿಮ್ಮ ಸ್ಥಿತಿ ತಿಳಿಸಿ",
   "bookAppointment": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಬುಕ್ ಮಾಡಿ",
   "bookAppointmentSub": "ನಿಮಗೆ ಸೂಕ್ತ ಸಮಯ ಆರಿಸಿ",
-  "consultRequested": "ಸಮಾಲೋಚನೆ ಕೋರಲಾಗಿದೆ",
-  "appointmentRequested": "ಅಪಾಯಿಂಟ್‌ಮೆಂಟ್ ಕೋರಲಾಗಿದೆ",
   "physioNotified": "{action} — ನಿಮ್ಮ ಫಿಸಿಯೋಗೆ ತಿಳಿಸಲಾಗುವುದು",
-
   "language": "ಭಾಷೆ",
   "network": "ನೆಟ್‌ವರ್ಕ್",
   "online": "ಆನ್‌ಲೈನ್",
@@ -77,7 +68,6 @@
   "passwordFor": "\"{ssid}\" ಪಾಸ್‌ವರ್ಡ್",
   "wifi": "ವೈ-ಫೈ",
   "ethernet": "ಇಥರ್ನೆಟ್",
-
   "timeFormat": "ಸಮಯ ಸ್ವರೂಪ",
   "hour12": "12-ಗಂಟೆ",
   "hour24": "24-ಗಂಟೆ",

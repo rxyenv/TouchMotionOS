@@ -7,7 +7,6 @@
   "cancel": "रद्द करें",
   "close": "बंद करें",
   "continueLabel": "आगे बढ़ें",
-
   "goodMorning": "सुप्रभात!",
   "goodAfternoon": "नमस्ते!",
   "goodEvening": "शुभ संध्या!",
@@ -19,15 +18,12 @@
   "settings": "सेटिंग्स",
   "taglineSkyHopper": "शहर के ऊपर उड़ान भरें — एक छलांग एक बार",
   "taglineCatNap": "अपनी चालों से बिल्ली को जगाए रखें",
-
   "whoIsPlaying": "आज कौन खेल रहा है?",
   "chooseYourName": "अपना नाम चुनें, फिर देखभालकर्ता से मिला कोड डालें",
   "selectPatient": "मरीज़ चुनें",
   "otpError": "कोड मेल नहीं खाया। फिर से कोशिश करें।",
-
   "chooseLanguage": "अपनी भाषा चुनें",
   "voiceGuideHint": "वॉइस गाइड आपसे इसी भाषा में बात करेगा",
-
   "goodMorningName": "सुप्रभात, {name}!",
   "goodAfternoonName": "नमस्ते, {name}!",
   "goodEveningName": "शुभ संध्या, {name}!",
@@ -48,16 +44,11 @@
   "sugg1": "शानदार! लगातार दो दिन।",
   "sugg2": "आज धीमे और पूरे बाँह उठाने आज़माएँ।",
   "sugg3": "शुरू करने से पहले पानी पिएँ।",
-
-  "physioAssigned": "डॉ. प्रिया शर्मा — आपकी फ़िज़ियोथेरेपिस्ट",
   "consultNow": "अभी सलाह लें",
   "consultNowSub": "सवाल पूछें या बताएं कि आप कैसा महसूस कर रहे हैं",
   "bookAppointment": "अपॉइंटमेंट बुक करें",
   "bookAppointmentSub": "अपने अनुकूल समय चुनें",
-  "consultRequested": "सलाह का अनुरोध भेजा गया",
-  "appointmentRequested": "अपॉइंटमेंट का अनुरोध भेजा गया",
   "physioNotified": "{action} — आपके फ़िज़ियो को सूचित किया जाएगा",
-
   "language": "भाषा",
   "network": "नेटवर्क",
   "online": "ऑनलाइन",
@@ -77,7 +68,6 @@
   "passwordFor": "\"{ssid}\" का पासवर्ड",
   "wifi": "वाई-फ़ाई",
   "ethernet": "ईथरनेट",
-
   "timeFormat": "समय प्रारूप",
   "hour12": "12-घंटे",
   "hour24": "24-घंटे",

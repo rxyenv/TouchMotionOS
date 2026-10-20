@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 
 /// In-memory state for the current sign-in session.
 ///
-/// Set by the organisation login screen once the OTP is accepted; read by
+/// Set by the organisation login screen once the service accepts the PIN; read by
 /// later screens (e.g. the patient profile greeting). Resets on app restart.
 class Session {
   static String? patientName;
+  static String? patientId;
 
   /// Current UI locale. The language screen writes it; [MaterialApp]
   /// listens and rebuilds, so the whole app switches language live.
@@ -33,10 +34,11 @@ class Session {
       // file absent → default 12h
     }
     try {
-      final result = await Process.run(
-        'timedatectl',
-        ['show', '--property=Timezone', '--value'],
-      );
+      final result = await Process.run('timedatectl', [
+        'show',
+        '--property=Timezone',
+        '--value',
+      ]);
       final tz = (result.stdout as String).trim();
       if (tz.isNotEmpty) timeZone.value = tz;
     } on Exception {

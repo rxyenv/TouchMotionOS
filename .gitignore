@@ -1,6 +1,7 @@
 .agents/
 .codex/
 .build/
+__pycache__/
 
 # nix
 result

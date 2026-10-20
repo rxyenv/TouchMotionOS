@@ -150,7 +150,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get sugg3 => 'शुरू करने से पहले पानी पिएँ।';
 
   @override
-  String get physioAssigned => 'डॉ. प्रिया शर्मा — आपकी फ़िज़ियोथेरेपिस्ट';
+  String get physioAssigned =>
+      'Contact your care team to confirm your assigned physiotherapist.';
 
   @override
   String get consultNow => 'अभी सलाह लें';
@@ -165,10 +166,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get bookAppointmentSub => 'अपने अनुकूल समय चुनें';
 
   @override
-  String get consultRequested => 'सलाह का अनुरोध भेजा गया';
+  String get consultRequested =>
+      'Consultation request submitted. Awaiting confirmation.';
 
   @override
-  String get appointmentRequested => 'अपॉइंटमेंट का अनुरोध भेजा गया';
+  String get appointmentRequested =>
+      'Appointment request submitted. Your appointment is not confirmed yet.';
 
   @override
   String physioNotified(String action) {
@@ -251,4 +254,37 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get searchTimeZones => 'समय क्षेत्र खोजें…';
+
+  @override
+  String get physioPatientRequired =>
+      'Please select a patient before submitting a request.';
+
+  @override
+  String get physioRequestFailed =>
+      'We could not confirm submission. Check with your care team before retrying.';
+
+  @override
+  String get patientsUnavailable =>
+      'Patient sign-in is unavailable. Please try again later.';
+
+  @override
+  String get noPatients => 'No patients are available.';
+
+  @override
+  String get signInUnavailable =>
+      'Could not complete sign-in. Please try again.';
+
+  @override
+  String get retry => 'Retry';
+
+  @override
+  String get weekUnavailable => 'Weekly progress is not available yet.';
+
+  @override
+  String get routineUnavailable =>
+      'Your prescribed routine is not available yet.';
+
+  @override
+  String get recommendationsUnavailable =>
+      'Your recommendations are not available yet.';
 }

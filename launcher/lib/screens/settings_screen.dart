@@ -9,6 +9,7 @@ import '../languages.dart';
 import '../onboarding_state.dart';
 import '../session.dart';
 import '../remote_service.dart';
+import '../widgets/wifi_password_keyboard.dart';
 
 // ---------------------------------------------------------------------------
 // Timezone picker dialog
@@ -526,64 +527,84 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 720),
-            child: Padding(
-              padding: const EdgeInsets.all(28),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    AppLocalizations.of(context)!.passwordFor(ssid),
-                    style: const TextStyle(
-                      color: _ink,
-                      fontSize: 26,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  TextField(
-                    controller: controller,
-                    autofocus: true,
-                    obscureText: obscure,
-                    onSubmitted: (value) => Navigator.of(context).pop(value),
-                    decoration: InputDecoration(
-                      hintText: AppLocalizations.of(context)!.enterPassword,
-                      filled: true,
-                      fillColor: const Color(0xFFF4F4F6),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide(
-                          color: _ink.withValues(alpha: 0.15),
-                        ),
-                      ),
-                      suffixIcon: IconButton(
-                        tooltip: obscure ? 'Show password' : 'Hide password',
-                        onPressed: () =>
-                            setDialogState(() => obscure = !obscure),
-                        icon: Icon(
-                          obscure
-                              ? Icons.visibility_rounded
-                              : Icons.visibility_off_rounded,
-                          color: _ink.withValues(alpha: 0.55),
-                        ),
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      AppLocalizations.of(context)!.passwordFor(ssid),
+                      style: const TextStyle(
+                        color: _ink,
+                        fontSize: 26,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(
-                        AppLocalizations.of(context)!.cancel,
-                        style: TextStyle(
-                          color: _ink.withValues(alpha: 0.55),
-                          fontSize: 20,
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      obscureText: obscure,
+                      onSubmitted: (value) => Navigator.of(context).pop(value),
+                      decoration: InputDecoration(
+                        hintText: AppLocalizations.of(context)!.enterPassword,
+                        filled: true,
+                        fillColor: const Color(0xFFF4F4F6),
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(14),
+                          borderSide: BorderSide(
+                            color: _ink.withValues(alpha: 0.15),
+                          ),
+                        ),
+                        suffixIcon: IconButton(
+                          tooltip: obscure ? 'Show password' : 'Hide password',
+                          onPressed: () =>
+                              setDialogState(() => obscure = !obscure),
+                          icon: Icon(
+                            obscure
+                                ? Icons.visibility_rounded
+                                : Icons.visibility_off_rounded,
+                            color: _ink.withValues(alpha: 0.55),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 20),
+                    WifiPasswordKeyboard(
+                      onCharacter: (character) {
+                        controller.text += character;
+                        controller.selection = TextSelection.collapsed(offset: controller.text.length);
+                      },
+                      onBackspace: () {
+                        if (controller.text.isNotEmpty) {
+                          controller.text = controller.text.substring(0, controller.text.length - 1);
+                          controller.selection = TextSelection.collapsed(offset: controller.text.length);
+                        }
+                      },
+                    ),
+                    const SizedBox(height: 12),
+                    FilledButton(
+                      onPressed: () => Navigator.of(context).pop(controller.text),
+                      child: const Text('Connect'),
+                    ),
+                    const SizedBox(height: 12),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: Text(
+                          AppLocalizations.of(context)!.cancel,
+                          style: TextStyle(
+                            color: _ink.withValues(alpha: 0.55),
+                            fontSize: 20,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -1,15 +1,21 @@
-import 'dart:convert';
-import 'dart:io';
+import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../network_service.dart';
 import '../widgets/focusable_tap.dart';
 import '../widgets/power_button.dart';
+import '../widgets/wifi_password_keyboard.dart';
 
 class WifiOnboardingScreen extends StatefulWidget {
-  const WifiOnboardingScreen({super.key, required this.onContinue});
+  const WifiOnboardingScreen({
+    super.key,
+    required this.onContinue,
+    this.networkService = const NetworkService(),
+  });
 
   final VoidCallback onContinue;
+  final NetworkService networkService;
 
   @override
   State<WifiOnboardingScreen> createState() => _WifiOnboardingScreenState();
@@ -19,55 +25,96 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   static const _ink = Color(0xFF1C1C1E);
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
-  static const _rows = <String>[
-    '1234567890',
-    'QWERTYUIOP',
-    'ASDFGHJKL',
-    'ZXCVBNM',
-  ];
-
-  List<Map<String, dynamic>> _networks = [];
+  List<WifiNetwork> _networks = [];
+  List<NetworkInterface> _interfaces = [];
   String? _iface;
   String? _error;
+  String? _statusError;
   bool _scanning = false;
   bool _secured = true;
+  bool _refreshing = false;
+  bool _checking = false;
+  bool _statusKnown = false;
+  Timer? _statusTimer;
+
+  bool get _hasConnection => _interfaces.any((iface) => iface.connected);
+  bool get _hasEthernet =>
+      _interfaces.any((iface) => !iface.isWifi && iface.connected);
+  NetworkInterface? get _wifi {
+    for (final iface in _interfaces) {
+      if (iface.name == _iface) return iface;
+    }
+    return null;
+  }
+  String? get _connectedNetwork => _wifi?.connected == true ? _wifi?.ssid : null;
 
   @override
   void initState() {
     super.initState();
     _scan();
+    _statusTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!_scanning && !_connecting && !_checking) _refreshStatus();
+    });
   }
 
-  Future<Map<String, dynamic>> _run(List<String> args) async {
-    final result = await Process.run('tomoro-net', args);
-    final data = jsonDecode(result.stdout as String) as Map<String, dynamic>;
-    if (result.exitCode != 0 || data['error'] != null) {
-      throw Exception(data['error'] ?? 'Wi-Fi service failed');
+  @override
+  void dispose() {
+    _statusTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<bool> _refreshStatus() async {
+    if (_refreshing) return false;
+    _refreshing = true;
+    try {
+      final interfaces = await widget.networkService.status();
+      if (!mounted) return false;
+      final wifi = interfaces.where((iface) => iface.isWifi).toList();
+      // Prefer an adapter that is already connected, retaining the selected
+      // adapter while it is available so a scan and join use the same radio.
+      final selected = wifi.where((iface) => iface.name == _iface).firstOrNull ??
+          wifi.where((iface) => iface.connected).firstOrNull ?? wifi.firstOrNull;
+      setState(() {
+        _interfaces = interfaces;
+        _statusKnown = true;
+        _statusError = null;
+        if (_iface != selected?.name) {
+          _networks = [];
+          _selectedNetwork = null;
+          _password = '';
+        }
+        _iface = selected?.name;
+      });
+      return true;
+    } on Exception catch (error) {
+      if (mounted) {
+        setState(() {
+          _interfaces = [];
+          _statusKnown = false;
+          _statusError = error.toString();
+        });
+      }
+      return false;
+    } finally {
+      _refreshing = false;
     }
-    return data;
   }
 
   Future<void> _scan() async {
-    if (_scanning || _connecting) return;
+    if (_scanning || _connecting || _refreshing || _checking) return;
     setState(() {
       _scanning = true;
       _error = null;
     });
     try {
-      final status = await _run(['status']);
-      final interfaces = (status['interfaces'] as List<dynamic>)
-          .cast<Map<String, dynamic>>()
-          .where((iface) => iface['kind'] == 'wifi');
-      if (interfaces.isEmpty) throw Exception('No Wi-Fi adapter detected');
-      final iface = interfaces.first;
-      final name = iface['name'] as String;
-      final scan = await _run(['scan', name]);
+      if (!await _refreshStatus() || !mounted) return;
+      final iface = _iface;
+      if (iface == null) return;
+      final networks = await widget.networkService.scan(iface);
       if (!mounted) return;
-      setState(() {
-        _iface = name;
-        _connectedNetwork = iface['carrier'] == true ? iface['ssid'] as String? : null;
-        _networks = (scan['networks'] as List<dynamic>).cast<Map<String, dynamic>>();
-      });
+      setState(() => _networks = networks);
+      // Refresh after scanning; the initial snapshot may already be stale.
+      await _refreshStatus();
     } on Exception catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -75,15 +122,28 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     }
   }
 
+  Future<void> _continue() async {
+    if (_connecting || _scanning || _checking || _refreshing) return;
+    setState(() {
+      _checking = true;
+      _error = null;
+    });
+    final refreshed = await _refreshStatus();
+    if (!mounted) return;
+    setState(() => _checking = false);
+    if (refreshed && _hasConnection) {
+      widget.onContinue();
+    } else if (refreshed) {
+      setState(() => _error = 'Connection lost. Connect to a network to continue.');
+    }
+  }
+
   String? _selectedNetwork;
-  String? _connectedNetwork;
   String _password = '';
-  bool _uppercase = false;
-  bool _symbols = false;
   bool _connecting = false;
 
   void _chooseNetwork(String name, bool secured) {
-    if (_connecting) return;
+    if (_connecting || _scanning || _checking) return;
     setState(() {
       _selectedNetwork = name;
       _password = '';
@@ -93,7 +153,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   }
 
   Future<void> _connect() async {
-    if ((_secured && _password.isEmpty) || _connecting || _iface == null) return;
+    if ((_secured && _password.isEmpty) || _connecting || _refreshing || _scanning || _iface == null) return;
     final ssid = _selectedNetwork;
     if (ssid == null) return;
     setState(() {
@@ -101,13 +161,25 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
       _error = null;
     });
     try {
-      await _run(['connect', _iface!, ssid, if (_secured) _password]);
-      if (!mounted) return;
-      setState(() {
-        _connectedNetwork = ssid;
-        _selectedNetwork = null;
-        _password = '';
-      });
+      final iface = _iface!;
+      await widget.networkService.connect(iface, ssid, _secured ? _password : null);
+      // Association is followed by DHCP. Confirm the selected SSID and address
+      // instead of painting a successful connection from the command result.
+      for (var attempt = 0; attempt < 40; attempt++) {
+        if (!mounted) return;
+        if (!await _refreshStatus()) return;
+        if (_wifi?.name == iface && _wifi?.ssid == ssid && _wifi?.connected == true) {
+          setState(() {
+            _selectedNetwork = null;
+            _password = '';
+          });
+          return;
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+      }
+      throw const NetworkException(
+        'Joined Wi-Fi but no network address was received. Check the router and retry.',
+      );
     } on Exception catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
@@ -143,6 +215,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   }
 
   Widget _networkList(double Function(double) sx, double Function(double) sy) {
+    final error = _error ?? _statusError;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -165,20 +238,22 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
           ),
         ),
         SizedBox(height: sy(38)),
-        if (_error != null)
-          Text(_error!, style: TextStyle(color: Colors.red, fontSize: sy(20))),
+        if (error != null)
+          Text(error, style: TextStyle(color: Colors.red, fontSize: sy(20))),
         _secondaryButton(
           _scanning ? 'Scanning…' : 'Refresh networks',
-          () { _scan(); }, sx, sy,
+          _scanning || _connecting || _checking ? null : _scan, sx, sy,
         ),
         SizedBox(height: sy(14)),
         Expanded(
           child: ListView(
             children: [
-              if (!_scanning && _error == null && _networks.isEmpty)
-                const Text('No networks found. Try refreshing.'),
+              if (!_scanning && error == null && _networks.isEmpty)
+                Text(_iface == null
+                    ? 'No Wi-Fi adapter detected.'
+                    : 'No networks found. Try refreshing.'),
               for (final network in _networks) ...[
-                _networkTile(network['ssid'] as String, network['secured'] as bool, sx, sy),
+                _networkTile(network, sx, sy),
                 SizedBox(height: sy(14)),
               ],
             ],
@@ -189,16 +264,17 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   }
 
   Widget _networkTile(
-    String name,
-    bool secured,
+    WifiNetwork network,
     double Function(double) sx,
     double Function(double) sy,
   ) {
+    final name = network.ssid;
     final connected = name == _connectedNetwork;
     return FocusableTap(
-      autofocus: _networks.isNotEmpty && name == _networks.first['ssid'],
+      autofocus: _networks.isNotEmpty && name == _networks.first.ssid,
       borderRadius: BorderRadius.circular(sy(20)),
-      onTap: () => _chooseNetwork(name, secured),
+      onTap: _connecting || _scanning || connected || !network.supported
+          ? null : () => _chooseNetwork(name, network.secured),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: sx(24), vertical: sy(20)),
         decoration: BoxDecoration(
@@ -208,16 +284,26 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         ),
         child: Row(
           children: [
-            Icon(Icons.wifi_rounded, size: sy(32), color: _ink),
+            Icon(
+              network.signalDbm >= -60 ? Icons.wifi_rounded
+                  : network.signalDbm >= -75 ? Icons.wifi_2_bar_rounded
+                  : Icons.wifi_1_bar_rounded,
+              size: sy(32), color: _ink,
+            ),
             SizedBox(width: sx(18)),
             Expanded(
-              child: Text(
-                name,
-                style: TextStyle(
-                  color: _ink,
-                  fontSize: sy(24),
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name, style: TextStyle(
+                    color: _ink,
+                    fontSize: sy(24),
+                    fontWeight: FontWeight.w700,
+                  )),
+                  if (!network.supported)
+                    Text('This network’s security is not supported by setup.',
+                      style: TextStyle(color: _ink.withValues(alpha: 0.55), fontSize: sy(18))),
+                ],
               ),
             ),
             if (connected)
@@ -226,7 +312,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
                 color: const Color(0xFF2E9E5B),
                 size: sy(30),
               )
-            else if (secured)
+            else if (network.secured)
               Icon(
                 Icons.lock_rounded,
                 color: _ink.withValues(alpha: 0.42),
@@ -240,7 +326,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
 
   Widget _rightPanel(double Function(double) sx, double Function(double) sy) {
     if (_selectedNetwork != null) return _passwordPanel(sx, sy);
-    final connected = _connectedNetwork != null;
+    final connected = _hasConnection;
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -259,8 +345,18 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         ),
         SizedBox(height: sy(28)),
         Text(
-          connected
+          !_statusKnown
+              ? (_statusError == null ? 'Checking network…' : 'Network status unavailable')
+              : _connectedNetwork != null
               ? 'Connected to $_connectedNetwork'
+              : _hasEthernet
+              ? 'Connected via Ethernet'
+              : connected
+              ? 'Connected to Wi-Fi'
+              : _wifi?.carrier == true
+              ? 'Waiting for a network address…'
+              : _iface == null
+              ? 'No Wi-Fi adapter detected'
               : 'Select a Wi-Fi network',
           textAlign: TextAlign.center,
           style: TextStyle(
@@ -273,6 +369,8 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         Text(
           connected
               ? 'You are ready to continue.'
+              : _iface == null
+              ? 'Connect an Ethernet cable or attach a Wi-Fi adapter.'
               : 'Available networks appear on the left.',
           style: TextStyle(
             color: _ink.withValues(alpha: 0.5),
@@ -280,7 +378,11 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
           ),
         ),
         SizedBox(height: sy(54)),
-        if (connected) _actionButton('Continue', widget.onContinue, sx, sy),
+        if (connected)
+          _actionButton(
+            _checking ? 'Checking…' : 'Continue',
+            _checking || _scanning || _refreshing ? null : _continue, sx, sy,
+          ),
       ],
     );
   }
@@ -330,52 +432,15 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
             ),
           ),
           SizedBox(height: sy(22)),
-          for (final row in (_symbols
-              ? ['!@#\$%^&*()', '-_=+[]{}', ';:,.?/']
-              : _rows)) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [for (final key in row.characters) _key(_uppercase || _symbols ? key : key.toLowerCase(), sx, sy)],
-            ),
-            SizedBox(height: sy(10)),
-          ],
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _wideKey(
-                _uppercase ? 'abc' : 'ABC',
-                () => setState(() => _uppercase = !_uppercase),
-                sx(90), sx, sy,
-              ),
-              _wideKey(
-                _symbols ? 'Letters' : '!@#',
-                () => setState(() => _symbols = !_symbols),
-                sx(90), sx, sy,
-              ),
-              _wideKey(
-                'Space',
-                () => setState(() => _password += ' '),
-                sx(250),
-                sx,
-                sy,
-              ),
-              _wideKey(
-                '⌫',
-                () {
-                  if (_password.isNotEmpty) {
-                    setState(
-                      () => _password = _password.substring(
-                        0,
-                        _password.length - 1,
-                      ),
-                    );
-                  }
-                },
-                sx(110),
-                sx,
-                sy,
-              ),
-            ],
+          WifiPasswordKeyboard(
+            key: ValueKey(_selectedNetwork),
+            enabled: !_connecting,
+            onCharacter: (character) => setState(() => _password += character),
+            onBackspace: () {
+              if (_password.isNotEmpty) {
+                setState(() => _password = _password.substring(0, _password.length - 1));
+              }
+            },
           ),
         ],
         SizedBox(height: sy(24)),
@@ -384,70 +449,21 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
           children: [
             _secondaryButton(
               'Cancel',
-              () {
-                if (!_connecting) setState(() => _selectedNetwork = null);
-              },
+              _connecting ? null : () => setState(() => _selectedNetwork = null),
               sx,
               sy,
             ),
             SizedBox(width: sx(14)),
             _actionButton(
               _connecting ? 'Connecting…' : 'Connect',
-              _connecting || (_secured && _password.isEmpty) ? null : _connect,
+              _connecting || _refreshing || _scanning || (_secured && _password.isEmpty)
+                  ? null : _connect,
               sx,
               sy,
             ),
           ],
         ),
       ],
-    );
-  }
-
-  Widget _key(
-    String label,
-    double Function(double) sx,
-    double Function(double) sy,
-  ) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: sx(4)),
-      child: _wideKey(
-        label,
-        () => setState(() => _password += label),
-        sx(57),
-        sx,
-        sy,
-      ),
-    );
-  }
-
-  Widget _wideKey(
-    String label,
-    VoidCallback onTap,
-    double width,
-    double Function(double) sx,
-    double Function(double) sy,
-  ) {
-    return FocusableTap(
-      borderRadius: BorderRadius.circular(sy(10)),
-      onTap: onTap,
-      child: Container(
-        width: width,
-        height: sy(52),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: _lavender,
-          borderRadius: BorderRadius.circular(sy(10)),
-          border: Border.all(color: _ink.withValues(alpha: 0.12)),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: _ink,
-            fontSize: sy(18),
-            fontWeight: FontWeight.w700,
-          ),
-        ),
-      ),
     );
   }
 
@@ -480,7 +496,7 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
 
   Widget _secondaryButton(
     String label,
-    VoidCallback onTap,
+    VoidCallback? onTap,
     double Function(double) sx,
     double Function(double) sy,
   ) {

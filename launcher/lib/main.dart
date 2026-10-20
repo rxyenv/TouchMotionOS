@@ -259,7 +259,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             ),
 
           // Next arrow
-          if (_page < _pageCount - 1)
+          // Setup pages advance through their own validated Continue actions.
+          if (_page >= 2 && _page < _pageCount - 1)
             Positioned(
               right: 8,
               top: 0,

@@ -1,26 +1,62 @@
 import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
+import '../physio_service.dart';
+import '../session.dart';
 import '../widgets/focusable_tap.dart';
 import '../widgets/power_button.dart';
 
 /// Contact-my-physio screen: consult a physio or book an appointment.
-/// Template only — actions show a confirmation snack until the backend
-/// booking API is wired in.
-class PhysioScreen extends StatelessWidget {
-  const PhysioScreen({super.key});
+class PhysioScreen extends StatefulWidget {
+  const PhysioScreen({super.key, this.service});
+  final PhysioService? service;
+
+  @override
+  State<PhysioScreen> createState() => _PhysioScreenState();
+}
+
+class _PhysioScreenState extends State<PhysioScreen> {
+  late final PhysioService _service = widget.service ?? PhysioService();
+  PhysioRequestType? _submitting;
+  final _submitted = <PhysioRequestType>{};
 
   static const _ink = Color(0xFF1C1C1E);
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
 
-  void _notYet(BuildContext context, String action) {
-    // TODO(backend): send consult/booking request through the API.
+  Future<void> _submit(PhysioRequestType type) async {
+    if (_submitting != null || _submitted.contains(type)) return;
+    final l10n = AppLocalizations.of(context)!;
+    final patientName = Session.patientName;
+    if (patientName == null || patientName.trim().isEmpty) {
+      _showMessage(l10n.physioPatientRequired);
+      return;
+    }
+    setState(() => _submitting = type);
+    try {
+      await _service.submit(patientName, type);
+      if (!mounted) return;
+      setState(() => _submitted.add(type));
+      final currentL10n = AppLocalizations.of(context)!;
+      _showMessage(
+        type == PhysioRequestType.consultation
+            ? currentL10n.consultRequested
+            : currentL10n.appointmentRequested,
+      );
+    } catch (_) {
+      if (mounted)
+        _showMessage(AppLocalizations.of(context)!.physioRequestFailed);
+    } finally {
+      if (mounted) setState(() => _submitting = null);
+    }
+  }
+
+  void _showMessage(String message) {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: _ink,
-        content: Text(AppLocalizations.of(context)!.physioNotified(action)),
+        content: Text(message),
       ),
     );
   }
@@ -69,7 +105,6 @@ class PhysioScreen extends StatelessWidget {
                   ),
                   SizedBox(height: sy(12)),
                   Text(
-                    // TODO(backend): show the assigned physio's name.
                     l10n.physioAssigned,
                     style: TextStyle(
                       color: _ink.withValues(alpha: 0.55),
@@ -86,9 +121,19 @@ class PhysioScreen extends StatelessWidget {
                         sx,
                         sy,
                         icon: Icons.videocam_outlined,
-                        title: l10n.consultNow,
+                        title:
+                            _submitted.contains(PhysioRequestType.consultation)
+                            ? l10n.consultRequested
+                            : l10n.consultNow,
                         subtitle: l10n.consultNowSub,
-                        onTap: () => _notYet(context, l10n.consultRequested),
+                        loading: _submitting == PhysioRequestType.consultation,
+                        onTap:
+                            _submitting == null &&
+                                !_submitted.contains(
+                                  PhysioRequestType.consultation,
+                                )
+                            ? () => _submit(PhysioRequestType.consultation)
+                            : null,
                       ),
                       SizedBox(width: sx(40)),
                       _actionCard(
@@ -96,10 +141,19 @@ class PhysioScreen extends StatelessWidget {
                         sx,
                         sy,
                         icon: Icons.calendar_month_outlined,
-                        title: l10n.bookAppointment,
+                        title:
+                            _submitted.contains(PhysioRequestType.appointment)
+                            ? l10n.appointmentRequested
+                            : l10n.bookAppointment,
                         subtitle: l10n.bookAppointmentSub,
-                        onTap: () =>
-                            _notYet(context, l10n.appointmentRequested),
+                        loading: _submitting == PhysioRequestType.appointment,
+                        onTap:
+                            _submitting == null &&
+                                !_submitted.contains(
+                                  PhysioRequestType.appointment,
+                                )
+                            ? () => _submit(PhysioRequestType.appointment)
+                            : null,
                       ),
                     ],
                   ),
@@ -119,7 +173,8 @@ class PhysioScreen extends StatelessWidget {
     required IconData icon,
     required String title,
     required String subtitle,
-    required VoidCallback onTap,
+    required VoidCallback? onTap,
+    required bool loading,
   }) {
     return FocusableTap(
       onTap: onTap,
@@ -134,7 +189,14 @@ class PhysioScreen extends StatelessWidget {
         ),
         child: Column(
           children: [
-            Icon(icon, color: _ink, size: sy(56)),
+            if (loading)
+              SizedBox(
+                width: sy(56),
+                height: sy(56),
+                child: const CircularProgressIndicator(),
+              )
+            else
+              Icon(icon, color: _ink, size: sy(56)),
             SizedBox(height: sy(20)),
             Text(
               title,

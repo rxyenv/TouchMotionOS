@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 
 import '../l10n/app_localizations.dart';
 import '../session.dart';
+import '../patient_service.dart';
 import '../widgets/focusable_tap.dart';
 import '../widgets/power_button.dart';
 import 'patient_profile_screen.dart';
 
-/// Organisation login: pick a patient from the dropdown, then verify with a
-/// 4-digit OTP. Template only — patient list and OTP check are placeholders
-/// until the backend API is wired in.
+/// Patient selection and PIN entry backed by an injectable service.
 class OrganisationScreen extends StatefulWidget {
-  const OrganisationScreen({super.key});
+  const OrganisationScreen({
+    super.key,
+    this.service = const UnavailablePatientService(),
+  });
+
+  final PatientService service;
 
   @override
   State<OrganisationScreen> createState() => _OrganisationScreenState();
@@ -21,25 +25,43 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
   static const _lavender = Color(0xFFF2E7FA);
   static const _lavenderDeep = Color(0xFFE3CDF6);
 
-  // TODO(backend): fetch patients for this organisation from the API.
-  static const _patients = <String>[
-    'Aman Kumar M',
-    'Puviyarasu P',
-    'Aswin R',
-    'Karthick S',
-    'Sharon Rose L',
-    'Vishnu T U',
-    'Niveditha R',
-    'Eswar R M',
-    'Gowtham Raj VP',
-  ];
-
+  List<Patient> _patients = [];
   String? _selected;
   final _otp = <String>[];
   String? _error;
+  bool _loading = true;
+  bool _verifying = false;
+  bool _loadFailed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadPatients();
+  }
+
+  Future<void> _loadPatients() async {
+    setState(() {
+      _loading = true;
+      _loadFailed = false;
+    });
+    try {
+      final patients = await widget.service.listPatients();
+      if (!mounted) return;
+      setState(() {
+        _patients = patients;
+        _loading = false;
+      });
+    } catch (_) {
+      if (mounted)
+        setState(() {
+          _loading = false;
+          _loadFailed = true;
+        });
+    }
+  }
 
   void _pressDigit(String d) {
-    if (_otp.length >= 4) return;
+    if (_verifying || _selected == null || _otp.length >= 4) return;
     setState(() {
       _otp.add(d);
       _error = null;
@@ -48,23 +70,40 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
   }
 
   void _backspace() {
-    if (_otp.isEmpty) return;
+    if (_verifying || _otp.isEmpty) return;
     setState(() => _otp.removeLast());
   }
 
-  void _verify() {
-    // TODO(backend): verify OTP against the API. Placeholder accepts 0000.
-    if (_otp.join() == '0000') {
-      Session.patientName = _selected;
-      setState(() => _otp.clear());
-      Navigator.of(
+  Future<void> _verify() async {
+    final patientId = _selected;
+    if (_verifying || patientId == null) return;
+    final pin = _otp.join();
+    setState(() {
+      _verifying = true;
+      _otp.clear();
+      _error = null;
+    });
+    try {
+      final patient = await widget.service.authenticate(patientId, pin);
+      if (!mounted) return;
+      if (patient == null || patient.id != patientId) {
+        setState(() => _error = AppLocalizations.of(context)!.otpError);
+        return;
+      }
+      Session.patientName = patient.name;
+      Session.patientId = patient.id;
+      await Navigator.of(
         context,
       ).push(MaterialPageRoute(builder: (_) => const PatientProfileScreen()));
-    } else {
-      setState(() {
-        _otp.clear();
-        _error = AppLocalizations.of(context)!.otpError;
-      });
+      Session.patientName = null;
+      Session.patientId = null;
+    } catch (_) {
+      if (mounted)
+        setState(
+          () => _error = AppLocalizations.of(context)!.signInUnavailable,
+        );
+    } finally {
+      if (mounted) setState(() => _verifying = false);
     }
   }
 
@@ -111,6 +150,18 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
                   ),
                   SizedBox(height: sy(48)),
 
+                  if (_loading)
+                    const Center(child: CircularProgressIndicator())
+                  else if (_loadFailed || _patients.isEmpty) ...[
+                    Text(
+                      _loadFailed ? l10n.patientsUnavailable : l10n.noPatients,
+                      textAlign: TextAlign.center,
+                    ),
+                    TextButton(
+                      onPressed: _loadPatients,
+                      child: Text(l10n.retry),
+                    ),
+                  ],
                   // Patient dropdown.
                   Container(
                     padding: EdgeInsets.symmetric(horizontal: sx(28)),
@@ -140,9 +191,15 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
                         ),
                         items: [
                           for (final p in _patients)
-                            DropdownMenuItem(value: p, child: Text(p)),
+                            DropdownMenuItem(value: p.id, child: Text(p.name)),
                         ],
-                        onChanged: (v) => setState(() => _selected = v),
+                        onChanged: _verifying || _loading
+                            ? null
+                            : (v) => setState(() {
+                                _selected = v;
+                                _otp.clear();
+                                _error = null;
+                              }),
                       ),
                     ),
                   ),
@@ -169,7 +226,7 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
                             ),
                           ),
                           child: Text(
-                            filled ? _otp[i] : '',
+                            filled ? '•' : '',
                             style: TextStyle(
                               color: _ink,
                               fontSize: sy(44),
@@ -194,7 +251,10 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
                     ],
 
                     SizedBox(height: sy(32)),
-                    _keypad(sx, sy),
+                    if (_verifying)
+                      const Center(child: CircularProgressIndicator())
+                    else
+                      _keypad(sx, sy),
                   ],
                 ],
               ),
