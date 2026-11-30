@@ -28,7 +28,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_svg: ^2.0.10
-  gamepads: ^0.1.10+5
+  gamepads: ^0.1.15
   intl: any
 
 dev_dependencies:

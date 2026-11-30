@@ -5,132 +5,131 @@ import 'package:gamepads/gamepads.dart';
 
 enum RemoteAction { up, down, left, right, select, back }
 
-/// The single normalized action stream used by controller input. Media, camera
-/// and power keys deliberately have no mapping.
-class RemoteInput {
-  static final _controller = StreamController<RemoteAction>.broadcast();
-  static Stream<RemoteAction> get actions => _controller.stream;
-  static void emit(RemoteAction action) => _controller.add(action);
+class _RemoteIntent extends Intent {
+  const _RemoteIntent(this.action);
+
+  final RemoteAction action;
 }
 
-/// Translates gamepad input into Flutter focus traversal so the whole
-/// launcher is navigable with an Xbox-style controller:
-///
-///   dpad / left stick  -> move focus (arrow-key equivalent)
-///   A (south)          -> activate focused widget
-///   B (east)           -> pop current route
-///
-/// Axes are edge-triggered: one focus move per push past the threshold,
-/// re-armed when the stick returns to the deadzone, so holding the stick
-/// doesn't machine-gun through the UI.
+/// Handles page-specific input in the currently focused part of the route.
+class RemoteActionScope extends StatelessWidget {
+  const RemoteActionScope({
+    super.key,
+    required this.onAction,
+    required this.child,
+  });
+
+  final bool Function(RemoteAction) onAction;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Actions(
+    actions: {
+      _RemoteIntent: CallbackAction<_RemoteIntent>(
+        onInvoke: (intent) => onAction(intent.action),
+      ),
+    },
+    child: child,
+  );
+}
+
+/// Converts normalized controller input into one action per button press or
+/// stick movement. The deadzone re-arms the stick independently for each pad.
+class GamepadActions {
+  final _held = <String, Map<Object, RemoteAction>>{};
+
+  void disconnect(String id) => _held.remove(id);
+
+  RemoteAction? accept(NormalizedGamepadEvent event) {
+    final input = event.button ?? event.axis!;
+    final held = _held.putIfAbsent(event.gamepadId, () => {});
+    final previous = held[input];
+    final value = event.value;
+    final action = switch (input) {
+      GamepadButton.a when value > 0.5 => RemoteAction.select,
+      GamepadButton.b when value > 0.5 => RemoteAction.back,
+      GamepadButton.dpadUp when value > 0.5 => RemoteAction.up,
+      GamepadButton.dpadDown when value > 0.5 => RemoteAction.down,
+      GamepadButton.dpadLeft when value > 0.5 => RemoteAction.left,
+      GamepadButton.dpadRight when value > 0.5 => RemoteAction.right,
+      GamepadAxis.leftStickX when value >= 0.55 => RemoteAction.right,
+      GamepadAxis.leftStickX when value <= -0.55 => RemoteAction.left,
+      GamepadAxis.leftStickY when value >= 0.55 => RemoteAction.up,
+      GamepadAxis.leftStickY when value <= -0.55 => RemoteAction.down,
+      GamepadAxis.leftStickX ||
+      GamepadAxis.leftStickY when value.abs() > 0.3 => previous,
+      _ => null,
+    };
+
+    if (action == null) {
+      held.remove(input);
+    } else {
+      held[input] = action;
+    }
+    return action == previous ? null : action;
+  }
+}
+
+/// Applies controller actions to the same Flutter focus targets as the
+/// launcher widgets. Back dismisses the active dialog or route.
 class GamepadNavigator {
-  GamepadNavigator._(this._navigatorKey);
+  GamepadNavigator(this._navigatorKey);
 
-  static GamepadNavigator? _instance;
-  StreamSubscription<GamepadEvent>? _sub;
   final GlobalKey<NavigatorState> _navigatorKey;
-
-  /// Axis id -> last emitted direction (-1, 0, 1), for edge triggering.
-  final _axisState = <String, int>{};
-
-  static const _threshold = 0.5;
-
-  /// Linux (joydev) ids for Xbox pads: left stick 0/1, dpad hat 6/7.
-  static const _horizontalAxes = {'axis-0', 'axis-6', 'dwXpos', 'pov'};
-  static const _verticalAxes = {'axis-1', 'axis-7', 'dwYpos'};
-
-  /// A / B across backends (joydev numbers buttons; other platforms name
-  /// them). Keep both spellings — unknown keys are simply ignored.
-  static const _activateButtons = {'button-0', 'a.circle', 'button.south'};
-  static const _backButtons = {'button-1', 'b.circle', 'button.east'};
+  final _actions = GamepadActions();
 
   static void start(GlobalKey<NavigatorState> navigatorKey) {
-    _instance ??= GamepadNavigator._(navigatorKey);
-    _instance!._listen();
-  }
-
-  void _listen() {
-    // Always paint focus rings for keyboard and controller navigation.
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTraditional;
-    _sub ??= Gamepads.events.listen(
-      _onEvent,
-      onError: (Object _) {
-        // No gamepad support / device disappeared: keep the launcher alive.
-      },
+    final navigator = GamepadNavigator(navigatorKey);
+    Gamepads.normalizedEvents.listen(
+      navigator._onEvent,
+      onError: (Object _) {},
     );
+    Gamepads.onDisconnected.listen((event) {
+      navigator._actions.disconnect(event.gamepadId);
+      Gamepads.normalizer?.removeDevice(event.gamepadId);
+    });
   }
 
-  void _onEvent(GamepadEvent event) {
-    if (event.type == KeyType.button) {
-      if (event.value < _threshold) return; // Ignore releases.
-      if (_activateButtons.contains(event.key)) {
-        _dispatch(RemoteAction.select);
-      } else if (_backButtons.contains(event.key)) {
-        _dispatch(RemoteAction.back);
-      }
-      return;
-    }
-
-    // Analog: normalize joydev's 16-bit range to [-1, 1] if needed.
-    var value = event.value;
-    if (value.abs() > 1.5) value /= 32767.0;
-
-    final direction = value <= -_threshold
-        ? -1
-        : value >= _threshold
-        ? 1
-        : 0;
-    if (_axisState[event.key] == direction) return;
-    _axisState[event.key] = direction;
-    if (direction == 0) return;
-
-    if (_horizontalAxes.contains(event.key)) {
-      _dispatch(direction < 0 ? RemoteAction.left : RemoteAction.right);
-    } else if (_verticalAxes.contains(event.key)) {
-      _dispatch(direction < 0 ? RemoteAction.up : RemoteAction.down);
+  void _onEvent(NormalizedGamepadEvent event) {
+    final action = _actions.accept(event);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (action != null &&
+        (lifecycle == null || lifecycle == AppLifecycleState.resumed)) {
+      dispatch(action);
     }
   }
 
-  void _dispatch(RemoteAction action) {
-    RemoteInput.emit(action);
-    switch (action) {
-      case RemoteAction.up:
-        _moveFocus(TraversalDirection.up);
-      case RemoteAction.down:
-        _moveFocus(TraversalDirection.down);
-      case RemoteAction.left:
-        _moveFocus(TraversalDirection.left);
-      case RemoteAction.right:
-        _moveFocus(TraversalDirection.right);
-      case RemoteAction.select:
-        _activate();
-      case RemoteAction.back:
-        _back();
-    }
-  }
-
-  void _moveFocus(TraversalDirection direction) {
-    final focus = FocusManager.instance.primaryFocus;
-    final context = focus?.context ?? _navigatorKey.currentContext;
-    if (context == null) return;
-    // Nothing focused yet: land on the first focusable instead of moving.
-    if (focus == null || focus == FocusManager.instance.rootScope) {
-      FocusScope.of(context).nextFocus();
-      return;
-    }
-    focus.focusInDirection(direction);
-  }
-
-  void _activate() {
+  void dispatch(RemoteAction action) {
     final focus = FocusManager.instance.primaryFocus;
     final context = focus?.context;
-    if (context == null) return;
-    Actions.maybeInvoke(context, const ActivateIntent());
-  }
+    if (context != null &&
+        Actions.maybeInvoke(context, _RemoteIntent(action)) == true) {
+      return;
+    }
+    if (action == RemoteAction.back) {
+      final navigator = _navigatorKey.currentState;
+      if (navigator != null) unawaited(navigator.maybePop());
+      return;
+    }
+    if (focus == null) return;
 
-  void _back() {
-    final navigator = _navigatorKey.currentState;
-    if (navigator != null && navigator.canPop()) navigator.pop();
+    if (focus is FocusScopeNode) {
+      focus.nextFocus();
+      return;
+    }
+    if (action == RemoteAction.select) {
+      if (context != null) Actions.maybeInvoke(context, const ActivateIntent());
+      return;
+    }
+    final direction = switch (action) {
+      RemoteAction.up => TraversalDirection.up,
+      RemoteAction.down => TraversalDirection.down,
+      RemoteAction.left => TraversalDirection.left,
+      RemoteAction.right => TraversalDirection.right,
+      _ => throw StateError('Expected a direction'),
+    };
+    focus.focusInDirection(direction);
   }
 }

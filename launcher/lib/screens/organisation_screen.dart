@@ -124,139 +124,149 @@ class _OrganisationScreenState extends State<OrganisationScreen> {
           Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: sx(720)),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(
-                    l10n.whoIsPlaying,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _ink,
-                      fontSize: sy(56),
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                    ),
-                  ),
-                  SizedBox(height: sy(12)),
-                  Text(
-                    l10n.chooseYourName,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: _ink.withValues(alpha: 0.55),
-                      fontSize: sy(24),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  SizedBox(height: sy(48)),
-
-                  if (_loading)
-                    const Center(child: CircularProgressIndicator())
-                  else if (_loadFailed || _patients.isEmpty) ...[
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(vertical: sy(16)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     Text(
-                      _loadFailed ? l10n.patientsUnavailable : l10n.noPatients,
+                      l10n.whoIsPlaying,
                       textAlign: TextAlign.center,
-                    ),
-                    TextButton(
-                      onPressed: _loadPatients,
-                      child: Text(l10n.retry),
-                    ),
-                  ],
-                  // Patient dropdown.
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: sx(28)),
-                    decoration: BoxDecoration(
-                      color: _lavender,
-                      borderRadius: BorderRadius.circular(sy(20)),
-                      border: Border.all(
-                        color: _ink.withValues(alpha: 0.12),
-                        width: 1.3,
+                      style: TextStyle(
+                        color: _ink,
+                        fontSize: sy(56),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
                       ),
                     ),
-                    child: DropdownButtonHideUnderline(
-                      child: DropdownButton<String>(
-                        value: _selected,
-                        isExpanded: true,
-                        hint: Text(
-                          l10n.selectPatient,
-                          style: TextStyle(
-                            color: _ink.withValues(alpha: 0.45),
-                            fontSize: sy(26),
-                          ),
-                        ),
-                        style: TextStyle(
-                          color: _ink,
-                          fontSize: sy(26),
-                          fontWeight: FontWeight.w600,
-                        ),
-                        items: [
-                          for (final p in _patients)
-                            DropdownMenuItem(value: p.id, child: Text(p.name)),
-                        ],
-                        onChanged: _verifying || _loading
-                            ? null
-                            : (v) => setState(() {
-                                _selected = v;
-                                _otp.clear();
-                                _error = null;
-                              }),
+                    SizedBox(height: sy(12)),
+                    Text(
+                      l10n.chooseYourName,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: _ink.withValues(alpha: 0.55),
+                        fontSize: sy(24),
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
-                  ),
-
-                  if (_selected != null) ...[
                     SizedBox(height: sy(48)),
 
-                    // OTP boxes.
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(4, (i) {
-                        final filled = i < _otp.length;
-                        return Container(
-                          width: sx(88),
-                          height: sy(104),
-                          margin: EdgeInsets.symmetric(horizontal: sx(10)),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: filled ? _lavenderDeep : _lavender,
-                            borderRadius: BorderRadius.circular(sy(18)),
-                            border: Border.all(
-                              color: _ink.withValues(alpha: 0.12),
-                              width: 1.3,
-                            ),
-                          ),
-                          child: Text(
-                            filled ? '•' : '',
-                            style: TextStyle(
-                              color: _ink,
-                              fontSize: sy(44),
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        );
-                      }),
-                    ),
-
-                    if (_error != null) ...[
-                      SizedBox(height: sy(16)),
+                    if (_loading)
+                      const Center(child: CircularProgressIndicator())
+                    else if (_loadFailed || _patients.isEmpty) ...[
                       Text(
-                        _error!,
+                        _loadFailed
+                            ? l10n.patientsUnavailable
+                            : l10n.noPatients,
                         textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: Colors.red.shade400,
-                          fontSize: sy(22),
-                          fontWeight: FontWeight.w600,
-                        ),
+                      ),
+                      TextButton(
+                        autofocus: true,
+                        onPressed: _loadPatients,
+                        child: Text(l10n.retry),
                       ),
                     ],
+                    // Patient dropdown.
+                    Container(
+                      padding: EdgeInsets.symmetric(horizontal: sx(28)),
+                      decoration: BoxDecoration(
+                        color: _lavender,
+                        borderRadius: BorderRadius.circular(sy(20)),
+                        border: Border.all(
+                          color: _ink.withValues(alpha: 0.12),
+                          width: 1.3,
+                        ),
+                      ),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          autofocus: _patients.isNotEmpty,
+                          value: _selected,
+                          isExpanded: true,
+                          hint: Text(
+                            l10n.selectPatient,
+                            style: TextStyle(
+                              color: _ink.withValues(alpha: 0.45),
+                              fontSize: sy(26),
+                            ),
+                          ),
+                          style: TextStyle(
+                            color: _ink,
+                            fontSize: sy(26),
+                            fontWeight: FontWeight.w600,
+                          ),
+                          items: [
+                            for (final p in _patients)
+                              DropdownMenuItem(
+                                value: p.id,
+                                child: Text(p.name),
+                              ),
+                          ],
+                          onChanged: _verifying || _loading
+                              ? null
+                              : (v) => setState(() {
+                                  _selected = v;
+                                  _otp.clear();
+                                  _error = null;
+                                }),
+                        ),
+                      ),
+                    ),
 
-                    SizedBox(height: sy(32)),
-                    if (_verifying)
-                      const Center(child: CircularProgressIndicator())
-                    else
-                      _keypad(sx, sy),
+                    if (_selected != null) ...[
+                      SizedBox(height: sy(48)),
+
+                      // OTP boxes.
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(4, (i) {
+                          final filled = i < _otp.length;
+                          return Container(
+                            width: sx(88),
+                            height: sy(104),
+                            margin: EdgeInsets.symmetric(horizontal: sx(10)),
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: filled ? _lavenderDeep : _lavender,
+                              borderRadius: BorderRadius.circular(sy(18)),
+                              border: Border.all(
+                                color: _ink.withValues(alpha: 0.12),
+                                width: 1.3,
+                              ),
+                            ),
+                            child: Text(
+                              filled ? '•' : '',
+                              style: TextStyle(
+                                color: _ink,
+                                fontSize: sy(44),
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          );
+                        }),
+                      ),
+
+                      if (_error != null) ...[
+                        SizedBox(height: sy(16)),
+                        Text(
+                          _error!,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: Colors.red.shade400,
+                            fontSize: sy(22),
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+
+                      SizedBox(height: sy(32)),
+                      if (_verifying)
+                        const Center(child: CircularProgressIndicator())
+                      else
+                        _keypad(sx, sy),
+                    ],
                   ],
-                ],
+                ),
               ),
             ),
           ),

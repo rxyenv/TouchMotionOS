@@ -2,19 +2,22 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../gamepad_navigator.dart';
 import '../network_service.dart';
 import '../widgets/focusable_tap.dart';
 import '../widgets/power_button.dart';
-import '../widgets/wifi_password_keyboard.dart';
+import '../widgets/on_screen_keyboard.dart';
 
 class WifiOnboardingScreen extends StatefulWidget {
   const WifiOnboardingScreen({
     super.key,
     required this.onContinue,
+    this.onBack,
     this.networkService = const NetworkService(),
   });
 
   final VoidCallback onContinue;
+  final VoidCallback? onBack;
   final NetworkService networkService;
 
   @override
@@ -36,6 +39,9 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   bool _checking = false;
   bool _statusKnown = false;
   Timer? _statusTimer;
+  final _joinFocus = FocusNode();
+  final _refreshFocus = FocusNode();
+  final _continueFocus = FocusNode();
 
   bool get _hasConnection => _interfaces.any((iface) => iface.connected);
   bool get _hasEthernet =>
@@ -46,7 +52,9 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     }
     return null;
   }
-  String? get _connectedNetwork => _wifi?.connected == true ? _wifi?.ssid : null;
+
+  String? get _connectedNetwork =>
+      _wifi?.connected == true ? _wifi?.ssid : null;
 
   @override
   void initState() {
@@ -60,6 +68,9 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
   @override
   void dispose() {
     _statusTimer?.cancel();
+    _joinFocus.dispose();
+    _refreshFocus.dispose();
+    _continueFocus.dispose();
     super.dispose();
   }
 
@@ -72,8 +83,10 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
       final wifi = interfaces.where((iface) => iface.isWifi).toList();
       // Prefer an adapter that is already connected, retaining the selected
       // adapter while it is available so a scan and join use the same radio.
-      final selected = wifi.where((iface) => iface.name == _iface).firstOrNull ??
-          wifi.where((iface) => iface.connected).firstOrNull ?? wifi.firstOrNull;
+      final selected =
+          wifi.where((iface) => iface.name == _iface).firstOrNull ??
+          wifi.where((iface) => iface.connected).firstOrNull ??
+          wifi.firstOrNull;
       setState(() {
         _interfaces = interfaces;
         _statusKnown = true;
@@ -118,7 +131,16 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     } on Exception catch (error) {
       if (mounted) setState(() => _error = error.toString());
     } finally {
-      if (mounted) setState(() => _scanning = false);
+      if (mounted) {
+        setState(() => _scanning = false);
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (!mounted ||
+              _refreshFocus.enclosingScope?.hasPrimaryFocus != true) {
+            return;
+          }
+          (_hasConnection ? _continueFocus : _refreshFocus).requestFocus();
+        });
+      }
     }
   }
 
@@ -134,7 +156,9 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     if (refreshed && _hasConnection) {
       widget.onContinue();
     } else if (refreshed) {
-      setState(() => _error = 'Connection lost. Connect to a network to continue.');
+      setState(
+        () => _error = 'Connection lost. Connect to a network to continue.',
+      );
     }
   }
 
@@ -150,10 +174,16 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
       _secured = secured;
       _error = null;
     });
+    _joinFocus.requestFocus();
   }
 
   Future<void> _connect() async {
-    if ((_secured && _password.isEmpty) || _connecting || _refreshing || _scanning || _iface == null) return;
+    if ((_secured && _password.isEmpty) ||
+        _connecting ||
+        _refreshing ||
+        _scanning ||
+        _iface == null)
+      return;
     final ssid = _selectedNetwork;
     if (ssid == null) return;
     setState(() {
@@ -162,17 +192,24 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     });
     try {
       final iface = _iface!;
-      await widget.networkService.connect(iface, ssid, _secured ? _password : null);
+      await widget.networkService.connect(
+        iface,
+        ssid,
+        _secured ? _password : null,
+      );
       // Association is followed by DHCP. Confirm the selected SSID and address
       // instead of painting a successful connection from the command result.
       for (var attempt = 0; attempt < 40; attempt++) {
         if (!mounted) return;
         if (!await _refreshStatus()) return;
-        if (_wifi?.name == iface && _wifi?.ssid == ssid && _wifi?.connected == true) {
+        if (_wifi?.name == iface &&
+            _wifi?.ssid == ssid &&
+            _wifi?.connected == true) {
           setState(() {
             _selectedNetwork = null;
             _password = '';
           });
+          _continueFocus.requestFocus();
           return;
         }
         await Future<void>.delayed(const Duration(milliseconds: 500));
@@ -187,29 +224,53 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     }
   }
 
+  bool _onAction(RemoteAction action) {
+    if (action != RemoteAction.back) return false;
+    if (_connecting) return true;
+    if (_selectedNetwork != null) {
+      _cancelJoin();
+      return true;
+    }
+    final onBack = widget.onBack;
+    if (onBack == null) return false;
+    onBack();
+    return true;
+  }
+
+  void _cancelJoin() {
+    setState(() {
+      _selectedNetwork = null;
+      _password = '';
+    });
+    _refreshFocus.requestFocus();
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     double sx(double value) => value * size.width / 1920;
     double sy(double value) => value * size.height / 1080;
 
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          Positioned(top: sy(16), right: sx(16), child: const PowerButton()),
-          Padding(
-            padding: EdgeInsets.fromLTRB(sx(104), sy(74), sx(104), sy(64)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(flex: 9, child: _networkList(sx, sy)),
-                SizedBox(width: sx(72)),
-                Expanded(flex: 11, child: _rightPanel(sx, sy)),
-              ],
+    return RemoteActionScope(
+      onAction: _onAction,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Stack(
+          children: [
+            Positioned(top: sy(16), right: sx(16), child: const PowerButton()),
+            Padding(
+              padding: EdgeInsets.fromLTRB(sx(104), sy(74), sx(104), sy(64)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 9, child: _networkList(sx, sy)),
+                  SizedBox(width: sx(72)),
+                  Expanded(flex: 11, child: _rightPanel(sx, sy)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -239,19 +300,28 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         ),
         SizedBox(height: sy(38)),
         if (error != null)
-          Text(error, style: TextStyle(color: Colors.red, fontSize: sy(20))),
+          Text(
+            error,
+            style: TextStyle(color: Colors.red, fontSize: sy(20)),
+          ),
         _secondaryButton(
           _scanning ? 'Scanning…' : 'Refresh networks',
-          _scanning || _connecting || _checking ? null : _scan, sx, sy,
+          _scanning || _connecting || _checking ? null : _scan,
+          sx,
+          sy,
+          autofocus: !_hasConnection,
+          focusNode: _refreshFocus,
         ),
         SizedBox(height: sy(14)),
         Expanded(
           child: ListView(
             children: [
               if (!_scanning && error == null && _networks.isEmpty)
-                Text(_iface == null
-                    ? 'No Wi-Fi adapter detected.'
-                    : 'No networks found. Try refreshing.'),
+                Text(
+                  _iface == null
+                      ? 'No Wi-Fi adapter detected.'
+                      : 'No networks found. Try refreshing.',
+                ),
               for (final network in _networks) ...[
                 _networkTile(network, sx, sy),
                 SizedBox(height: sy(14)),
@@ -271,10 +341,10 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     final name = network.ssid;
     final connected = name == _connectedNetwork;
     return FocusableTap(
-      autofocus: _networks.isNotEmpty && name == _networks.first.ssid,
       borderRadius: BorderRadius.circular(sy(20)),
       onTap: _connecting || _scanning || connected || !network.supported
-          ? null : () => _chooseNetwork(name, network.secured),
+          ? null
+          : () => _chooseNetwork(name, network.secured),
       child: Container(
         padding: EdgeInsets.symmetric(horizontal: sx(24), vertical: sy(20)),
         decoration: BoxDecoration(
@@ -285,24 +355,35 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         child: Row(
           children: [
             Icon(
-              network.signalDbm >= -60 ? Icons.wifi_rounded
-                  : network.signalDbm >= -75 ? Icons.wifi_2_bar_rounded
+              network.signalDbm >= -60
+                  ? Icons.wifi_rounded
+                  : network.signalDbm >= -75
+                  ? Icons.wifi_2_bar_rounded
                   : Icons.wifi_1_bar_rounded,
-              size: sy(32), color: _ink,
+              size: sy(32),
+              color: _ink,
             ),
             SizedBox(width: sx(18)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(name, style: TextStyle(
-                    color: _ink,
-                    fontSize: sy(24),
-                    fontWeight: FontWeight.w700,
-                  )),
+                  Text(
+                    name,
+                    style: TextStyle(
+                      color: _ink,
+                      fontSize: sy(24),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   if (!network.supported)
-                    Text('This network’s security is not supported by setup.',
-                      style: TextStyle(color: _ink.withValues(alpha: 0.55), fontSize: sy(18))),
+                    Text(
+                      'This network’s security is not supported by setup.',
+                      style: TextStyle(
+                        color: _ink.withValues(alpha: 0.55),
+                        fontSize: sy(18),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -346,7 +427,9 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         SizedBox(height: sy(28)),
         Text(
           !_statusKnown
-              ? (_statusError == null ? 'Checking network…' : 'Network status unavailable')
+              ? (_statusError == null
+                    ? 'Checking network…'
+                    : 'Network status unavailable')
               : _connectedNetwork != null
               ? 'Connected to $_connectedNetwork'
               : _hasEthernet
@@ -381,7 +464,11 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
         if (connected)
           _actionButton(
             _checking ? 'Checking…' : 'Continue',
-            _checking || _scanning || _refreshing ? null : _continue, sx, sy,
+            _checking || _scanning || _refreshing ? null : _continue,
+            sx,
+            sy,
+            autofocus: true,
+            focusNode: _continueFocus,
           ),
       ],
     );
@@ -432,13 +519,17 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
             ),
           ),
           SizedBox(height: sy(22)),
-          WifiPasswordKeyboard(
+          OnScreenKeyboard(
             key: ValueKey(_selectedNetwork),
+            firstKeyFocus: _joinFocus,
             enabled: !_connecting,
             onCharacter: (character) => setState(() => _password += character),
             onBackspace: () {
               if (_password.isNotEmpty) {
-                setState(() => _password = _password.substring(0, _password.length - 1));
+                setState(
+                  () =>
+                      _password = _password.substring(0, _password.length - 1),
+                );
               }
             },
           ),
@@ -449,17 +540,22 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
           children: [
             _secondaryButton(
               'Cancel',
-              _connecting ? null : () => setState(() => _selectedNetwork = null),
+              _connecting ? null : _cancelJoin,
               sx,
               sy,
             ),
             SizedBox(width: sx(14)),
             _actionButton(
               _connecting ? 'Connecting…' : 'Connect',
-              _connecting || _refreshing || _scanning || (_secured && _password.isEmpty)
-                  ? null : _connect,
+              _connecting ||
+                      _refreshing ||
+                      _scanning ||
+                      (_secured && _password.isEmpty)
+                  ? null
+                  : _connect,
               sx,
               sy,
+              focusNode: _secured ? null : _joinFocus,
             ),
           ],
         ),
@@ -471,9 +567,13 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     String label,
     VoidCallback? onTap,
     double Function(double) sx,
-    double Function(double) sy,
-  ) {
+    double Function(double) sy, {
+    FocusNode? focusNode,
+    bool autofocus = false,
+  }) {
     return FocusableTap(
+      autofocus: autofocus,
+      focusNode: focusNode,
       borderRadius: BorderRadius.circular(sy(30)),
       onTap: onTap,
       child: Container(
@@ -498,9 +598,13 @@ class _WifiOnboardingScreenState extends State<WifiOnboardingScreen> {
     String label,
     VoidCallback? onTap,
     double Function(double) sx,
-    double Function(double) sy,
-  ) {
+    double Function(double) sy, {
+    FocusNode? focusNode,
+    bool autofocus = false,
+  }) {
     return FocusableTap(
+      autofocus: autofocus,
+      focusNode: focusNode,
       borderRadius: BorderRadius.circular(sy(30)),
       onTap: onTap,
       child: Container(

@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/focusable_tap.dart';
+
 import '../store_client.dart';
 import '../game_thumbnail.dart';
 
@@ -158,8 +160,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             borderRadius: BorderRadius.circular(sy(28)),
             side: BorderSide(color: _ink.withValues(alpha: 0.1), width: 1.3),
           ),
-          child: InkWell(
-            focusColor: _lavenderDeep.withValues(alpha: 0.45),
+          child: FocusableTap(
             onTap: launching ? null : () => _launch(id),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,

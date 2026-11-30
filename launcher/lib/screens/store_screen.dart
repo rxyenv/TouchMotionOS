@@ -4,6 +4,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/focusable_tap.dart';
+
 import '../store_client.dart';
 import '../game_thumbnail.dart';
 
@@ -406,7 +408,7 @@ class _StoreScreenState extends State<StoreScreen> {
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(sy(12)),
-      child: InkWell(
+      child: FocusableTap(
         borderRadius: BorderRadius.circular(sy(12)),
         onTap: () => _install(id),
         child: Container(

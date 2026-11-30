@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'gamepad_navigator.dart';
 import 'l10n/app_localizations.dart';
+import 'network_service.dart';
 import 'onboarding_state.dart';
 import 'remote_gate.dart';
 import 'screens/settings_screen.dart';
@@ -99,7 +98,11 @@ class MyApp extends StatelessWidget {
   ];
 
   static ThemeData _theme() {
-    final base = ThemeData(useMaterial3: true, fontFamily: 'NotoSans');
+    final base = ThemeData(
+      useMaterial3: true,
+      fontFamily: 'NotoSans',
+      focusColor: const Color(0x667C3AED),
+    );
     return base.copyWith(
       textTheme: base.textTheme.apply(fontFamilyFallback: _fontFallback),
       primaryTextTheme: base.primaryTextTheme.apply(
@@ -152,7 +155,12 @@ class _StartupGateState extends State<_StartupGate> {
 }
 
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  const OnboardingScreen({
+    super.key,
+    this.networkService = const NetworkService(),
+  });
+
+  final NetworkService networkService;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -163,143 +171,157 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   final _controller = PageController();
   int _page = 0;
-  StreamSubscription<RemoteAction>? _remoteSubscription;
+  bool _changingPage = false;
 
-  @override
-  void initState() {
-    super.initState();
-    // Slides are a pager: directional input and Select advance predictably,
-    // even when a decorative SVG is the current page and has no focus target.
-    // On the final slide, Select remains available to activate Continue.
-    _remoteSubscription = RemoteInput.actions.listen((action) {
-      if (_page >= 2 &&
-          (action == RemoteAction.right || action == RemoteAction.select) &&
-          _page < _pageCount - 1) {
-        _controller.nextPage(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
-      } else if ((action == RemoteAction.left || action == RemoteAction.back) &&
-          _page > 0) {
-        _controller.previousPage(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeInOut,
-        );
-      }
-    });
+  Future<void> _goTo(int page) async {
+    if (_changingPage ||
+        !_controller.hasClients ||
+        page < 0 ||
+        page >= _pageCount) {
+      return;
+    }
+    _changingPage = true;
+    try {
+      await _controller.animateToPage(
+        page,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } finally {
+      _changingPage = false;
+    }
+  }
+
+  bool _onAction(RemoteAction action) {
+    if (action == RemoteAction.back && _page > 0) {
+      _goTo(_page - 1);
+      return true;
+    }
+    if (_page < 2 || _page == _pageCount - 1) return false;
+    switch (action) {
+      case RemoteAction.left:
+        _goTo(_page - 1);
+        return true;
+      case RemoteAction.right:
+        _goTo(_page + 1);
+        return true;
+      default:
+        return false;
+    }
   }
 
   @override
   void dispose() {
-    _remoteSubscription?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: Stack(
-        children: [
-          PageView(
-            controller: _controller,
-            physics: const NeverScrollableScrollPhysics(),
-            onPageChanged: (page) => setState(() => _page = page),
-            children: [
-              LanguageScreen(
-                onContinue: () => _controller.nextPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
+    return RemoteActionScope(
+      onAction: _onAction,
+      child: Scaffold(
+        backgroundColor: Colors.white,
+        body: Stack(
+          children: [
+            PageView(
+              controller: _controller,
+              physics: const NeverScrollableScrollPhysics(),
+              onPageChanged: (page) => setState(() => _page = page),
+              children:
+                  [
+                        LanguageScreen(onContinue: () => _goTo(1)),
+                        WifiOnboardingScreen(
+                          networkService: widget.networkService,
+                          onContinue: () => _goTo(2),
+                          onBack: () => _goTo(0),
+                        ),
+                        const Slide1Screen(),
+                        const Slide2Screen(),
+                        const Slide3Screen(),
+                        const Slide4Screen(),
+                        const Slide5Screen(),
+                        const Slide6Screen(),
+                        const Slide7Screen(),
+                        const Slide8Screen(),
+                        const Slide9Screen(),
+                        const Slide10Screen(),
+                        const Slide11Screen(),
+                        const Slide12Screen(),
+                        const Slide13Screen(),
+                        const Slide14Screen(),
+                        const Slide15Screen(),
+                        const Slide16Screen(),
+                      ].indexed
+                      .map(
+                        (entry) => ExcludeFocus(
+                          excluding: entry.$1 != _page,
+                          child: entry.$2,
+                        ),
+                      )
+                      .toList(),
+            ),
+
+            if (_page >= 2)
+              const Positioned(top: 16, right: 16, child: PowerButton()),
+
+            // Back arrow
+            if (_page > 0)
+              Positioned(
+                left: 8,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_left, size: 36),
+                    tooltip: 'Previous page',
+                    onPressed: () => _goTo(_page - 1),
+                  ),
                 ),
               ),
-              WifiOnboardingScreen(
-                onContinue: () => _controller.nextPage(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
+
+            // Next arrow
+            // Setup pages advance through their own validated Continue actions.
+            if (_page >= 2 && _page < _pageCount - 1)
+              Positioned(
+                right: 8,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: IconButton(
+                    icon: const Icon(Icons.chevron_right, size: 36),
+                    autofocus: true,
+                    tooltip: 'Next page',
+                    onPressed: () => _goTo(_page + 1),
+                  ),
                 ),
               ),
-              Slide1Screen(),
-              Slide2Screen(),
-              Slide3Screen(),
-              Slide4Screen(),
-              Slide5Screen(),
-              Slide6Screen(),
-              Slide7Screen(),
-              Slide8Screen(),
-              Slide9Screen(),
-              Slide10Screen(),
-              Slide11Screen(),
-              Slide12Screen(),
-              Slide13Screen(),
-              Slide14Screen(),
-              Slide15Screen(),
-              Slide16Screen(),
-            ],
-          ),
 
-          // Power button
-          Positioned(top: 16, right: 16, child: const PowerButton()),
-
-          // Back arrow
-          if (_page > 0)
+            // Page dots
             Positioned(
-              left: 8,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: IconButton(
-                  icon: const Icon(Icons.chevron_left, size: 36),
-                  onPressed: () => _controller.previousPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  ),
-                ),
+              bottom: 16,
+              left: 0,
+              right: 0,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_pageCount, (i) {
+                  return AnimatedContainer(
+                    duration: const Duration(milliseconds: 200),
+                    margin: const EdgeInsets.symmetric(horizontal: 3),
+                    width: i == _page ? 10 : 6,
+                    height: 6,
+                    decoration: BoxDecoration(
+                      color: i == _page
+                          ? Colors.black
+                          : Colors.black.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  );
+                }),
               ),
             ),
-
-          // Next arrow
-          // Setup pages advance through their own validated Continue actions.
-          if (_page >= 2 && _page < _pageCount - 1)
-            Positioned(
-              right: 8,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: IconButton(
-                  icon: const Icon(Icons.chevron_right, size: 36),
-                  onPressed: () => _controller.nextPage(
-                    duration: const Duration(milliseconds: 300),
-                    curve: Curves.easeInOut,
-                  ),
-                ),
-              ),
-            ),
-
-          // Page dots
-          Positioned(
-            bottom: 16,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pageCount, (i) {
-                return AnimatedContainer(
-                  duration: const Duration(milliseconds: 200),
-                  margin: const EdgeInsets.symmetric(horizontal: 3),
-                  width: i == _page ? 10 : 6,
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: i == _page
-                        ? Colors.black
-                        : Colors.black.withValues(alpha: 0.25),
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                );
-              }),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

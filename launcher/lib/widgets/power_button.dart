@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 
+import 'focusable_tap.dart';
+
 import '../l10n/app_localizations.dart';
 
 /// Power control for the kiosk. Opens a centered dialog instead of a
@@ -69,6 +71,7 @@ class PowerButton extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 TextButton(
+                  autofocus: true,
                   onPressed: () => Navigator.of(context).pop(),
                   style: TextButton.styleFrom(
                     foregroundColor: _ink.withValues(alpha: 0.55),
@@ -102,7 +105,8 @@ class PowerButton extends StatelessWidget {
         color: Colors.transparent,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: FocusableTap(
+          borderRadius: BorderRadius.circular(size / 2),
           onTap: () => _showPowerDialog(context),
           child: Container(
             width: size,
@@ -148,7 +152,7 @@ class _PowerAction extends StatelessWidget {
       color: filled ? _ink : _lavender,
       borderRadius: BorderRadius.circular(20),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
+      child: FocusableTap(
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 18),

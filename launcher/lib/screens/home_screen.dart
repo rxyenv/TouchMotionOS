@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../widgets/focusable_tap.dart';
+
 import '../l10n/app_localizations.dart';
 import '../session.dart';
 import '../widgets/power_button.dart';
@@ -221,8 +223,9 @@ class _HomeScreenState extends State<HomeScreen> {
     return Material(
       color: Colors.transparent,
       borderRadius: BorderRadius.circular(sy(12)),
-      child: InkWell(
+      child: FocusableTap(
         borderRadius: BorderRadius.circular(sy(12)),
+        autofocus: active,
         onTap: () => setState(() => _tabIndex = index),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
@@ -260,7 +263,8 @@ class _HomeScreenState extends State<HomeScreen> {
         color: Colors.transparent,
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
-        child: InkWell(
+        child: FocusableTap(
+          borderRadius: BorderRadius.circular(size / 2),
           onTap: onTap,
           child: Container(
             width: size,

@@ -34,7 +34,8 @@ class OnboardingState {
   static File get _initialSetupMarker =>
       File('${_marker.parent.path}/initial_setup_done');
   static bool get initialSetupDone => _initialSetupMarker.existsSync();
-  static void markInitialSetupDone() => _initialSetupMarker.createSync(recursive: true);
+  static void markInitialSetupDone() =>
+      _initialSetupMarker.createSync(recursive: true);
 
   static File get _remoteTutorialMarker =>
       File('${_marker.parent.path}/remote_tutorial_done');
@@ -57,4 +58,8 @@ class OnboardingState {
   static bool get remoteSetupSkipped => _remoteSkippedMarker.existsSync();
   static void markRemoteSetupSkipped() =>
       _remoteSkippedMarker.createSync(recursive: true);
+
+  static void usePairedRemote() {
+    if (remoteSetupSkipped) _remoteSkippedMarker.deleteSync();
+  }
 }

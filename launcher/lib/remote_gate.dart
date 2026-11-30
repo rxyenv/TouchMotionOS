@@ -7,7 +7,7 @@ import 'onboarding_state.dart';
 import 'remote_service.dart';
 import 'screens/organisation_screen.dart';
 
-/// Blocks patient UI until a trusted remote is paired and connected.
+/// Handles Irusu setup for users who choose the Bluetooth remote.
 class RemoteGate extends StatefulWidget {
   const RemoteGate({super.key, required this.onboarding});
   final Widget onboarding;
@@ -34,6 +34,7 @@ class _RemoteGateState extends State<RemoteGate> {
   }
 
   Future<void> _refresh() async {
+    if (OnboardingState.remoteSetupSkipped) return;
     final status = await RemoteService.status();
     if (mounted) setState(() => _status = status);
   }
@@ -41,18 +42,22 @@ class _RemoteGateState extends State<RemoteGate> {
   @override
   Widget build(BuildContext context) {
     final status = _status;
+    if (OnboardingState.remoteSetupSkipped) {
+      return OnboardingState.isDone
+          ? const OrganisationScreen()
+          : widget.onboarding;
+    }
     if (status == null || !status.paired) {
-      if (OnboardingState.remoteSetupSkipped) {
-        return OnboardingState.isDone
-            ? const OrganisationScreen()
-            : widget.onboarding;
-      }
       return _PairingScreen(
         onPaired: _refresh,
         onSkip: () => setState(OnboardingState.markRemoteSetupSkipped),
       );
     }
-    if (!status.connected) return const _ReconnectScreen();
+    if (!status.connected) {
+      return _ReconnectScreen(
+        onSkip: () => setState(OnboardingState.markRemoteSetupSkipped),
+      );
+    }
     if (!OnboardingState.remoteTutorialDone)
       return _RemoteTutorial(onDone: () => setState(() {}));
     return OnboardingState.isDone
@@ -106,92 +111,111 @@ class _PairingScreenState extends State<_PairingScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        backgroundColor: Colors.white,
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(40),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 680),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.bluetooth_searching_rounded,
-                        size: 84, color: Color(0xFF7C3AED)),
-                    const SizedBox(height: 24),
-                    const Text('Connect remote',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'Put the Irusu remote in pairing mode, then scan nearby Bluetooth devices.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 20, height: 1.4),
-                    ),
-                    const SizedBox(height: 22),
-                    FilledButton.icon(
-                      onPressed: _busy ? null : _scan,
-                      icon: const Icon(Icons.radar_rounded),
-                      label: Text(_busy ? 'Scanning…' : 'Scan for remotes'),
-                    ),
-                    TextButton(
-                      onPressed: _busy ? null : widget.onSkip,
-                      child: const Text('Skip remote setup for now'),
-                    ),
-                    if (_error != null) ...[
-                      const SizedBox(height: 12),
-                      Text(_error!, textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.redAccent)),
-                    ],
-                    if (_devices != null) ...[
-                      const SizedBox(height: 18),
-                      Text(_devices!.isEmpty
-                          ? 'No devices found. Keep the remote in pairing mode and scan again.'
-                          : 'Select your Irusu remote:',
-                          textAlign: TextAlign.center),
-                      for (final device in _devices!)
-                        ListTile(
-                          title: Text(device.name),
-                          subtitle: Text(device.mac),
-                          trailing: FilledButton(
-                            onPressed: _busy ? null : () => _pair(device),
-                            child: const Text('Pair'),
-                          ),
-                        ),
-                    ],
-                  ],
+    backgroundColor: Colors.white,
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(40),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.bluetooth_searching_rounded,
+                  size: 84,
+                  color: Color(0xFF7C3AED),
                 ),
-              ),
+                const SizedBox(height: 24),
+                const Text(
+                  'Connect remote',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 14),
+                const Text(
+                  'Put the Irusu remote in pairing mode, then scan nearby Bluetooth devices.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 20, height: 1.4),
+                ),
+                const SizedBox(height: 22),
+                FilledButton.icon(
+                  autofocus: true,
+                  onPressed: _busy ? null : _scan,
+                  icon: const Icon(Icons.radar_rounded),
+                  label: Text(_busy ? 'Scanning…' : 'Scan for remotes'),
+                ),
+                TextButton(
+                  onPressed: _busy ? null : widget.onSkip,
+                  child: const Text('Use a game controller'),
+                ),
+                if (_error != null) ...[
+                  const SizedBox(height: 12),
+                  Text(
+                    _error!,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.redAccent),
+                  ),
+                ],
+                if (_devices != null) ...[
+                  const SizedBox(height: 18),
+                  Text(
+                    _devices!.isEmpty
+                        ? 'No devices found. Keep the remote in pairing mode and scan again.'
+                        : 'Select your Irusu remote:',
+                    textAlign: TextAlign.center,
+                  ),
+                  for (final device in _devices!)
+                    ListTile(
+                      title: Text(device.name),
+                      subtitle: Text(device.mac),
+                      trailing: FilledButton(
+                        onPressed: _busy ? null : () => _pair(device),
+                        child: const Text('Pair'),
+                      ),
+                    ),
+                ],
+              ],
             ),
           ),
         ),
-      );
+      ),
+    ),
+  );
 }
 
 class _ReconnectScreen extends StatelessWidget {
-  const _ReconnectScreen();
+  const _ReconnectScreen({required this.onSkip});
+
+  final VoidCallback onSkip;
   @override
-  Widget build(BuildContext context) => const Scaffold(
+  Widget build(BuildContext context) => Scaffold(
     backgroundColor: Colors.white,
     body: Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          const Icon(
             Icons.bluetooth_disabled_rounded,
             size: 84,
             color: Color(0xFF7C3AED),
           ),
-          SizedBox(height: 24),
-          Text(
+          const SizedBox(height: 24),
+          const Text(
             'Reconnect remote',
             style: TextStyle(fontSize: 38, fontWeight: FontWeight.w800),
           ),
-          SizedBox(height: 14),
-          Text(
-            'Turn on the paired Irusu remote and keep it nearby. Your place will be kept.',
+          const SizedBox(height: 14),
+          const Text(
+            'Turn on the paired Irusu remote and keep it nearby.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 20),
+          ),
+          const SizedBox(height: 24),
+          OutlinedButton(
+            autofocus: true,
+            onPressed: onSkip,
+            child: const Text('Use a game controller'),
           ),
         ],
       ),
@@ -213,32 +237,27 @@ class _RemoteTutorialState extends State<_RemoteTutorial> {
     RemoteAction.left,
     RemoteAction.right,
   };
-  late final StreamSubscription<RemoteAction> _subscription;
   int _step = 0;
-  @override
-  void initState() {
-    super.initState();
-    _subscription = RemoteInput.actions.listen(_input);
-  }
 
-  @override
-  void dispose() {
-    _subscription.cancel();
-    super.dispose();
-  }
-
-  void _input(RemoteAction action) {
-    if (_step == 0 && _needed.remove(action)) {
-      if (_needed.isEmpty)
-        setState(() => _step = 1);
-      else
-        setState(() {});
-    } else if (_step == 1 && action == RemoteAction.select)
+  bool _input(RemoteAction action) {
+    if (_step == 0) {
+      if (_needed.remove(action)) {
+        setState(() {
+          if (_needed.isEmpty) _step = 1;
+        });
+      }
+      return true;
+    }
+    if (_step == 1 && action == RemoteAction.select) {
       setState(() => _step = 2);
-    else if (_step == 2 && action == RemoteAction.back) {
+      return true;
+    }
+    if (_step == 2 && action == RemoteAction.back) {
       OnboardingState.markRemoteTutorialDone();
       widget.onDone();
+      return true;
     }
+    return false;
   }
 
   @override
@@ -250,8 +269,8 @@ class _RemoteTutorialState extends State<_RemoteTutorial> {
     };
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Focus(
-        autofocus: true,
+      body: RemoteActionScope(
+        onAction: _input,
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -270,7 +289,8 @@ class _RemoteTutorialState extends State<_RemoteTutorial> {
               Text(message, style: const TextStyle(fontSize: 23)),
               const SizedBox(height: 28),
               FilledButton(
-                onPressed: () {},
+                autofocus: true,
+                onPressed: () => _input(RemoteAction.select),
                 child: const Text('Focused control'),
               ),
             ],

@@ -9,7 +9,8 @@ import '../languages.dart';
 import '../onboarding_state.dart';
 import '../session.dart';
 import '../remote_service.dart';
-import '../widgets/wifi_password_keyboard.dart';
+import '../widgets/focusable_tap.dart';
+import '../widgets/on_screen_keyboard.dart';
 
 // ---------------------------------------------------------------------------
 // Timezone picker dialog
@@ -29,7 +30,7 @@ class _TzPickerDialogState extends State<_TzPickerDialog> {
 
   List<String>? _allZones;
   String _query = '';
-  final _queryController = TextEditingController();
+  bool _showSearchKeyboard = false;
   bool _loading = true;
   String? _applying;
   String? _error;
@@ -38,12 +39,6 @@ class _TzPickerDialogState extends State<_TzPickerDialog> {
   void initState() {
     super.initState();
     _load();
-  }
-
-  @override
-  void dispose() {
-    _queryController.dispose();
-    super.dispose();
   }
 
   Future<void> _load() async {
@@ -102,31 +97,46 @@ class _TzPickerDialogState extends State<_TzPickerDialog> {
                 ),
               ),
               SizedBox(height: sy(20)),
-              TextField(
-                controller: _queryController,
-                autofocus: true,
-                onChanged: (value) => setState(() => _query = value),
-                decoration: InputDecoration(
-                  hintText: AppLocalizations.of(context)!.searchTimeZones,
-                  prefixIcon: const Icon(Icons.search_rounded),
-                  suffixIcon: _query.isEmpty
-                      ? null
-                      : IconButton(
-                          tooltip: 'Clear search',
-                          onPressed: () {
-                            _queryController.clear();
-                            setState(() => _query = '');
-                          },
-                          icon: const Icon(Icons.close_rounded),
-                        ),
-                  filled: true,
-                  fillColor: const Color(0xFFF4F4F6),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(sy(14)),
-                    borderSide: BorderSide(color: _ink.withValues(alpha: 0.15)),
+              Wrap(
+                spacing: 12,
+                runSpacing: 8,
+                children: [
+                  OutlinedButton.icon(
+                    autofocus: true,
+                    onPressed: () => setState(
+                      () => _showSearchKeyboard = !_showSearchKeyboard,
+                    ),
+                    icon: const Icon(Icons.search_rounded),
+                    label: Text(
+                      _showSearchKeyboard
+                          ? 'Hide keyboard'
+                          : AppLocalizations.of(context)!.searchTimeZones,
+                    ),
                   ),
-                ),
+                  if (_query.isNotEmpty)
+                    Tooltip(
+                      message: 'Clear search',
+                      child: TextButton.icon(
+                        onPressed: () => setState(() => _query = ''),
+                        icon: const Icon(Icons.close_rounded),
+                        label: Text(_query),
+                      ),
+                    ),
+                ],
               ),
+              if (_showSearchKeyboard) ...[
+                const SizedBox(height: 8),
+                OnScreenKeyboard(
+                  onCharacter: (value) => setState(() => _query += value),
+                  onBackspace: () {
+                    if (_query.isNotEmpty) {
+                      setState(
+                        () => _query = _query.substring(0, _query.length - 1),
+                      );
+                    }
+                  },
+                ),
+              ],
               SizedBox(height: sy(16)),
               if (_error != null)
                 Padding(
@@ -147,7 +157,7 @@ class _TzPickerDialogState extends State<_TzPickerDialog> {
                           final tz = _filtered[i];
                           final isCurrent = tz == widget.current;
                           final applying = _applying == tz;
-                          return InkWell(
+                          return FocusableTap(
                             borderRadius: BorderRadius.circular(sy(12)),
                             onTap: applying || isCurrent
                                 ? null
@@ -402,9 +412,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (device == null) return;
     final error = await RemoteService.pair(device.mac);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(error == null ? 'Remote paired.' : error)),
-    );
+    if (error == null) OnboardingState.usePairedRemote();
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(error ?? 'Remote paired.')));
     _refreshRemote();
   }
 
@@ -515,7 +526,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<String?> _promptPassword(String ssid) {
-    final controller = TextEditingController();
+    var password = '';
     var obscure = true;
     return showDialog<String>(
       context: context,
@@ -543,50 +554,61 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                     ),
                     const SizedBox(height: 20),
-                    TextField(
-                      controller: controller,
-                      autofocus: true,
-                      obscureText: obscure,
-                      onSubmitted: (value) => Navigator.of(context).pop(value),
-                      decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context)!.enterPassword,
+                    InputDecorator(
+                      decoration: const InputDecoration(
+                        border: OutlineInputBorder(),
                         filled: true,
-                        fillColor: const Color(0xFFF4F4F6),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          borderSide: BorderSide(
-                            color: _ink.withValues(alpha: 0.15),
+                        fillColor: Color(0xFFF4F4F6),
+                      ),
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              password.isEmpty
+                                  ? AppLocalizations.of(context)!.enterPassword
+                                  : obscure
+                                  ? '•' * password.length
+                                  : password,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
-                        ),
-                        suffixIcon: IconButton(
-                          tooltip: obscure ? 'Show password' : 'Hide password',
-                          onPressed: () =>
-                              setDialogState(() => obscure = !obscure),
-                          icon: Icon(
-                            obscure
-                                ? Icons.visibility_rounded
-                                : Icons.visibility_off_rounded,
-                            color: _ink.withValues(alpha: 0.55),
+                          IconButton(
+                            tooltip: obscure
+                                ? 'Show password'
+                                : 'Hide password',
+                            onPressed: () =>
+                                setDialogState(() => obscure = !obscure),
+                            icon: Icon(
+                              obscure
+                                  ? Icons.visibility_rounded
+                                  : Icons.visibility_off_rounded,
+                            ),
                           ),
-                        ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 20),
-                    WifiPasswordKeyboard(
-                      onCharacter: (character) {
-                        controller.text += character;
-                        controller.selection = TextSelection.collapsed(offset: controller.text.length);
-                      },
+                    OnScreenKeyboard(
+                      autofocus: true,
+                      onCharacter: (character) =>
+                          setDialogState(() => password += character),
                       onBackspace: () {
-                        if (controller.text.isNotEmpty) {
-                          controller.text = controller.text.substring(0, controller.text.length - 1);
-                          controller.selection = TextSelection.collapsed(offset: controller.text.length);
+                        if (password.isNotEmpty) {
+                          setDialogState(
+                            () => password = password.substring(
+                              0,
+                              password.length - 1,
+                            ),
+                          );
                         }
                       },
                     ),
                     const SizedBox(height: 12),
                     FilledButton(
-                      onPressed: () => Navigator.of(context).pop(controller.text),
+                      onPressed: password.isEmpty
+                          ? null
+                          : () => Navigator.of(context).pop(password),
                       child: const Text('Connect'),
                     ),
                     const SizedBox(height: 12),
@@ -610,7 +632,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
       ),
-    ).whenComplete(controller.dispose);
+    );
   }
 
   @override
@@ -625,7 +647,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Padding(
+      body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: sx(96), vertical: sy(64)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -675,19 +697,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ],
             _sectionTitle(l10n.network, sy),
             SizedBox(height: sy(20)),
-            Expanded(child: _networkBody(sx, sy)),
-            if (widget.initialSetup)
+            _networkBody(sx, sy),
+            if (widget.initialSetup) ...[
+              SizedBox(height: sy(32)),
               Align(
                 alignment: Alignment.centerRight,
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     OutlinedButton(
+                      autofocus: true,
                       onPressed: () {
                         OnboardingState.markRemoteSetupSkipped();
                         widget.onSetupComplete?.call();
                       },
-                      child: const Text('Skip remote setup'),
+                      child: const Text('Use a game controller'),
                     ),
                     SizedBox(width: sx(16)),
                     FilledButton(
@@ -697,6 +721,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ],
                 ),
               ),
+            ],
           ],
         ),
       ),
@@ -793,7 +818,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           width: 1.3,
         ),
       ),
-      child: InkWell(
+      child: FocusableTap(
         // MaterialApp listens to Session.locale, so the whole app —
         // including this screen — re-renders in the new language.
         onTap: () => Session.locale.value = Locale(lang.code),
@@ -853,7 +878,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           width: 1.3,
         ),
       ),
-      child: InkWell(
+      child: FocusableTap(
         onTap: onTap,
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: sx(36), vertical: sy(16)),
@@ -963,10 +988,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
         sy,
       );
     }
-    return ListView.separated(
-      itemCount: interfaces.length,
-      separatorBuilder: (_, _) => SizedBox(height: sy(24)),
-      itemBuilder: (_, i) => _interfaceCard(interfaces[i], sx, sy),
+    return Column(
+      children: [
+        for (final (index, iface) in interfaces.indexed) ...[
+          if (index > 0) SizedBox(height: sy(24)),
+          _interfaceCard(iface, sx, sy),
+        ],
+      ],
     );
   }
 
@@ -1197,7 +1225,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   ) {
     final connecting = _connectingSsid == net.ssid;
     final isCurrent = iface.ssid == net.ssid && iface.connected;
-    return InkWell(
+    return FocusableTap(
       borderRadius: BorderRadius.circular(sy(16)),
       onTap: connecting || isCurrent ? null : () => _connect(iface.name, net),
       child: Padding(

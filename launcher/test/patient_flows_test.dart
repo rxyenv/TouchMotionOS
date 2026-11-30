@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tomoro_launcher/gamepad_navigator.dart';
 import 'package:tomoro_launcher/l10n/app_localizations.dart';
 import 'package:tomoro_launcher/patient_service.dart';
 import 'package:tomoro_launcher/physio_service.dart';
@@ -53,6 +54,33 @@ void main() {
   tearDown(() {
     Session.patientName = null;
     Session.patientId = null;
+  });
+
+  testWidgets('controller selects a patient and enters the PIN', (
+    tester,
+  ) async {
+    final service = FakePatients();
+    await show(tester, OrganisationScreen(service: service));
+    final controller = GamepadNavigator(GlobalKey<NavigatorState>());
+
+    Future<void> press(RemoteAction action) async {
+      controller.dispatch(action);
+      await tester.pumpAndSettle();
+    }
+
+    await press(RemoteAction.select);
+    expect(find.text('Patient B'), findsOneWidget);
+    await press(RemoteAction.down);
+    await press(RemoteAction.select);
+    await press(RemoteAction.down);
+    for (var i = 0; i < 4; ++i) {
+      controller.dispatch(RemoteAction.select);
+      await tester.pump();
+    }
+    expect(service.calls, hasLength(1));
+    expect(service.calls.single, startsWith('b:'));
+    service.result.complete(null);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('unconfigured login shows retry without demo patients', (

@@ -10,19 +10,21 @@ class FocusableTap extends StatefulWidget {
     required this.child,
     this.borderRadius,
     this.autofocus = false,
+    this.focusNode,
   });
 
   final VoidCallback? onTap;
   final Widget child;
   final BorderRadius? borderRadius;
   final bool autofocus;
+  final FocusNode? focusNode;
 
   @override
   State<FocusableTap> createState() => _FocusableTapState();
 }
 
 class _FocusableTapState extends State<FocusableTap> {
-  static const _ink = Color(0xFF1C1C1E);
+  static const _focusColor = Color(0xFF9360E8);
 
   bool _focused = false;
 
@@ -32,6 +34,7 @@ class _FocusableTapState extends State<FocusableTap> {
     return InkWell(
       onTap: widget.onTap,
       autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
       borderRadius: radius,
       onFocusChange: (f) => setState(() => _focused = f),
       child: AnimatedContainer(
@@ -39,8 +42,8 @@ class _FocusableTapState extends State<FocusableTap> {
         foregroundDecoration: BoxDecoration(
           borderRadius: radius,
           border: _focused
-              ? Border.all(color: _ink, width: 3.5)
-              : Border.all(color: Colors.transparent, width: 3.5),
+              ? Border.all(color: _focusColor, width: 4)
+              : Border.all(color: Colors.transparent, width: 4),
         ),
         child: widget.child,
       ),

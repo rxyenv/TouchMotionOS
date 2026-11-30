@@ -39,6 +39,11 @@ in
     allowAuxiliaryImperativeNetworks = true;
   };
 
+  # Xbox One/Series USB receivers need the xone driver and its firmware.
+  # The NixOS module also enables xpad-noone for Xbox 360 receivers.
+  hardware.xone.enable = true;
+  boot.kernelModules = [ "joydev" ];
+
   # wlroots (cage) needs a GL/EGL stack; without this it dies on real
   # hardware before the launcher ever starts.
   hardware.graphics.enable = true;
@@ -48,7 +53,7 @@ in
     # wpa_supplicant runs as its own user; control sockets in
     # /run/wpa_supplicant are group wpa_supplicant, so the launcher
     # needs membership to scan/join wifi via wpa_cli.
-    # input: launcher reads /dev/input event devices directly for
+    # input: launcher reads /dev/input/js* devices directly for
     # gamepad navigation (gamepads package).
     extraGroups = [ "wpa_supplicant" "input" ];
   };
